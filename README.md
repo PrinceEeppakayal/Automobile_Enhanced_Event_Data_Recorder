@@ -12,21 +12,15 @@ Start with the full project walkthrough, then the updated dashboard tour.
 
 ### 1. Full Project Demonstration
 
-[Web version](docs/videos/edr_final.mp4) · [Full-resolution original](References%20Documents/edr_final.mp4)
+[Full-resolution original](References%20Documents/edr_final.mp4)
 
-<video controls width="100%" preload="metadata">
-  <source src="docs/videos/edr_final.mp4" type="video/mp4">
-  Your browser does not support the video tag. Use the links above.
-</video>
+https://github.com/user-attachments/assets/f8b85432-de98-4fef-944b-e4eb02e1e6d7
 
 ### 2. Updated dashboard
 
-[Web version](docs/videos/updated_dashboard.mp4) · [Original](References%20Documents/updated_dashboard.mp4)
+[Full-resolution original](References%20Documents/updated_dashboard.mp4)
 
-<video controls width="100%" preload="metadata">
-  <source src="docs/videos/updated_dashboard.mp4" type="video/mp4">
-  Your browser does not support the video tag. Use the link above.
-</video>
+https://github.com/user-attachments/assets/407d8d84-0969-4fef-99be-9f542e3044c6
 
 If your Markdown viewer does not play the videos, use the links; both web versions are in `docs/videos/` and the originals in `References Documents/`.
 
