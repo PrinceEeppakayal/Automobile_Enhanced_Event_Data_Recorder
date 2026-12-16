@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>eEDR Forensic Workstation · Automotive Telemetry &amp; Reconstruction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/views-overview.css">
+<link rel="stylesheet" href="styles/views-impact.css">
+<link rel="stylesheet" href="styles/views-recon.css">
+<link rel="stylesheet" href="styles/views-evidence.css">
+<link rel="stylesheet" href="styles/motion.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer onerror="window._chartCdnFailed=true"></script>
+</head>
+<body>
+<div class="loading" id="loading">Initializing workstation…</div>
+<div id="liveAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<div class="drag-overlay" id="dragOverlay">
+  <div class="drag-box">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+    </svg>
+    <div class="drag-box-title">Drop a .json crash dump, a .csv trip log, or a map image</div>
+    <div class="drag-box-sub">W25Q128 flash extraction · long-term telematics log · FH4 world map</div>
+  </div>
+</div>
+
+<div class="app no-replay-data" data-active-view="overview">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">eEDR</div>
+      <div class="brand-titles">
+        <h1>Automotive Forensic Workstation</h1>
+        <div class="sub">Enhanced Event Data Recorder</div>
+      </div>
+    </div>
+
+    <div class="header-file-pill" id="headerFilePill" title="No file loaded">
+      <span class="file-type-tag" id="fileTypePill">Standby</span>
+      <span class="file-name-lbl" id="fileNamePill">No file loaded</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="drop-zone" id="dropZone" title="Click or drop a .json crash dump or .csv trip log">
+        <input type="file" id="fileInput" accept=".json,.csv" class="sr-only">
+        <button id="btnBrowse" type="button" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <span>Open file</span>
+        </button>
+      </div>
+      <button id="btnClear" type="button" class="btn btn-secondary" style="display:none" title="Clear loaded record">Reset</button>
+      <div id="status" class="stat s-idle"><span class="dot"></span><span id="statusText">No file loaded</span></div>
+      <button id="btnToggleSessionDrawer" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="sessionDrawer" title="Toggle session acquisition drawer">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        <span>Session</span>
+      </button>
+      <button id="btnThemeToggle" type="button" class="btn btn-secondary" aria-pressed="false" title="Toggle light or dark theme">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <span class="theme-toggle-lbl">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <!-- FLOATING CAPSULE NAVIGATION RAIL -->
+    <nav class="rail-slot" aria-label="Primary navigation">
+      <div class="nav-rail">
+        <button type="button" class="tab rail-toggle-btn" id="btnToggleNavRail" aria-expanded="false" aria-controls="tabs" title="Toggle sidebar labels">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          <span class="tab-lbl">Sidebar</span>
+        </button>
+        <div class="tab-sep" role="separator"></div>
+        <div class="tabs" id="tabs" role="tablist" aria-orientation="vertical">
+          <!-- Group 1: Impact -->
+          <button type="button" class="tab on" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-v="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="tab-lbl">Overview</span>
+          </button>
+          <button type="button" class="tab" id="tab-recon" role="tab" aria-selected="false" aria-controls="panel-recon" tabindex="-1" data-v="recon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span class="tab-lbl">Reconstruction</span>
+          </button>
+          <button type="button" class="tab" id="tab-pulse" role="tab" aria-selected="false" aria-controls="panel-pulse" tabindex="-1" data-v="pulse">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18h3l3-13 4 16 3-8 2 5h3"/></svg>
+            <span class="tab-lbl">Crash pulse</span>
+          </button>
+          <button type="button" class="tab" id="tab-biomech" role="tab" aria-selected="false" aria-controls="panel-biomech" tabindex="-1" data-v="biomech">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+            <span class="tab-lbl">Biomechanics</span>
+          </button>
+
+          <div class="tab-sep" role="separator"></div>
+
+          <!-- Group 2: Motion -->
+          <button type="button" class="tab" id="tab-kinematics" role="tab" aria-selected="false" aria-controls="panel-kinematics" tabindex="-1" data-v="kinematics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 12l4-4"/></svg>
+            <span class="tab-lbl">Kinematics</span>
+          </button>
+          <button type="button" class="tab" id="tab-spectrum" role="tab" aria-selected="false" aria-controls="panel-spectrum" tabindex="-1" data-v="spectrum">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V14M8 20V8M12 20V4M16 20V11M20 20V16"/></svg>
+            <span class="tab-lbl">Spectrum</span>
+          </button>
+          <button type="button" class="tab" id="tab-trajectory" role="tab" aria-selected="false" aria-controls="panel-trajectory" tabindex="-1" data-v="trajectory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M7.5 16.5C11 13 13 11 16.5 7.5"/></svg>
+            <span class="tab-lbl">Trajectory</span>
+          </button>
+
+          <div class="tab-sep" role="separator"></div>
+
+          <!-- Group 3: Evidence -->
+          <button type="button" class="tab" id="tab-data" role="tab" aria-selected="false" aria-controls="panel-data" tabindex="-1" data-v="data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+            <span class="tab-lbl">Data frame</span>
+          </button>
+          <button type="button" class="tab" id="tab-forensic" role="tab" aria-selected="false" aria-controls="panel-forensic" tabindex="-1" data-v="forensic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+            <span class="tab-lbl">Forensic</span>
+          </button>
+          <button type="button" class="tab" id="tab-report" role="tab" aria-selected="false" aria-controls="panel-report" tabindex="-1" data-v="report">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span class="tab-lbl">Report</span>
+          </button>
+          <button type="button" class="tab" id="tab-driver_profile" role="tab" aria-selected="false" aria-controls="panel-driver_profile" tabindex="-1" data-v="driver_profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-2"/><path d="M7 17a7 7 0 0 1 10 0"/></svg>
+            <span class="tab-lbl">Driver profile</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CENTER WORKSPACE -->
+    <main class="center">
+      <div class="workspace-scroll">
+        <!-- Inline Error Alert -->
+        <div class="seal-banner tampered" id="inlineErrorBanner" style="display:none;margin-bottom:16px;">
+          <span id="inlineErrorText"></span>
+          <button type="button" class="btn btn-ghost" id="btnDismissError">Dismiss</button>
+        </div>
+
+        <div class="views" id="views">
+          <!-- VIEW 1: OVERVIEW (12-column Asymmetric Bento) -->
+          <section class="view on" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-v="overview">
+            <div class="ov-bento">
+              <!-- Hero Impact Pulse (12 cols) -->
+              <article class="card card-hero ov-hero">
+                <div class="ph">
+                  <span>Impact pulse</span>
+                  <span>Resultant |a| · 4 g trigger · T=0</span>
+                </div>
+                <div class="pb">
+                  <div class="hero-body">
+                    <div class="hero-readout">
+                      <div class="hero-display-wrap">
+                        <span class="hero-display-val hero-value" id="ovHeroPeak" data-hero-peak>—</span>
+                        <span class="hero-display-unit">g</span>
+                      </div>
+                      <div class="hero-display-sub" id="ovHeroSub">peak at T=0</div>
+                    </div>
+                    <div class="hero-trace-wrap">
+                      <canvas id="heroPulseCv" role="img" aria-label="Impact pulse chart awaiting a crash dump."></canvas>
+                      <div class="impact-ring-overlay" id="impactRingOverlay" aria-hidden="true"></div>
+                      <div class="empty-overlay show" id="emptyHero">
+                        <div class="empty-msg">Open a crash dump to see the impact pulse.</div>
+                        <div class="empty-actions">
+                          <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                          <button type="button" class="btn btn-secondary" data-action="open-profile" style="display:none">Open Driver profile</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="hero-footer">
+                    <div class="hero-footer-meta">
+                      <span id="ovHeroSamples" class="mono">0 samples</span>
+                      <span class="badge" id="ovHeroSeal">Unlocked</span>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btnOvOpenReport" disabled>Open report</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 2 Left: Compact Chassis + PDOF Mirror (4 cols) -->
+              <article class="card card-standard ov-chassis">
+                <div class="ph"><span>Chassis &amp; PDOF</span><span>Force vector</span></div>
+                <div class="pb">
+                  <div class="ov-chassis-wrap">
+                    <svg class="ov-chassis-svg" id="ovChassisSvg" viewBox="0 0 112 112" aria-label="Compact PDOF impact orientation preview"></svg>
+                    <div class="ov-chassis-meta" id="ovChassisMeta">
+                      <div class="kv"><span class="k">Sector</span><span class="v">No vector</span></div>
+                      <div class="kv"><span class="k">Clock</span><span class="v">—</span></div>
+                      <div class="kv"><span class="k">PDOF</span><span class="v">—</span></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 2 Middle: 2D Trajectory Preview (4 cols) -->
+              <article class="card card-standard ov-traj">
+                <div class="ph"><span>2D trajectory</span><span id="ovTrajMeta" class="mono">—</span></div>
+                <div class="pb">
+                  <div class="chart-frame">
+                    <canvas id="ovTrajCv" role="img" aria-label="2D spatial trajectory preview awaiting telemetry."></canvas>
+                    <div class="empty-overlay show" id="emptyOvTraj">
+                      <div class="empty-msg">Awaiting telemetry.</div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 2 Right: Live |a| Ring Gauge vs 4 g Trigger (4 cols) -->
+              <article class="card card-standard ov-live">
+                <div class="ph"><span>Live |a| gauge</span><span>4 g trigger</span></div>
+                <div class="pb">
+                  <div class="ov-live-wrap">
+                    <svg class="ov-live-gauge" id="ovLiveGaugeSvg" viewBox="0 0 112 112" aria-label="Live resultant G-force ring gauge"></svg>
+                    <div class="ov-live-stats">
+                      <div class="kpi-label">Current speed</div>
+                      <div class="ov-live-readout" id="ovLiveSpeed">0.0 km/h</div>
+                      <div class="kpi-label" id="ovLiveAcc">0.00 g net</div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 3 Left: Speed + Steering Scope (8 cols) -->
+              <article class="card card-standard ov-vel">
+                <div class="ph"><span>Speed &amp; steering</span><span id="velMeta" class="mono">—</span></div>
+                <div class="pb">
+                  <div class="chart-frame">
+                    <canvas id="velScope" role="img" aria-label="Speed and steering chart awaiting telemetry."></canvas>
+                    <div class="empty-overlay show" id="emptyVelScope">
+                      <div class="empty-msg">Awaiting telemetry.</div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 3 Right: Session Stats Mirror (4 cols, hidden <=1279px) -->
+              <article class="card card-standard ov-stats">
+                <div class="ph"><span>Session stats</span><span>100 Hz circular</span></div>
+                <div class="pb">
+                  <div class="ov-stats-body" id="ovSessionStats"></div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+          <!-- VIEW 2: RECONSTRUCTION -->
+          <section class="view" id="panel-recon" role="tabpanel" aria-labelledby="tab-recon" data-v="recon" hidden>
+            <article class="card card-standard recon-card">
+              <div class="recon-head">
+                <div class="recon-title-row">
+                  <span id="reconTitle" class="card-title">Kinematics reconstruction · FH4 geospatial</span>
+                  <span id="reconMeta" class="card-meta mono">—</span>
+                </div>
+                <div class="recon-ctrl-bar">
+                  <div class="select-wrap">
+                    <select id="reconMapMode" class="recon-select" title="Map backdrop mode" aria-label="Map backdrop mode">
+                      <option value="fh4">FH4 world map</option>
+                      <option value="spline">Dynamic road spline</option>
+                    </select>
+                  </div>
+                  <div class="segmented" role="radiogroup" aria-label="Camera mode">
+                    <button type="button" class="segmented-opt on" id="btnToggleReconCam" role="radio" aria-checked="true">Tracking</button>
+                    <button type="button" class="segmented-opt" id="btnOverviewCam" role="radio" aria-checked="false">Overview</button>
+                    <button type="button" class="segmented-opt" id="btnFreeCam" role="radio" aria-checked="false">Free pan</button>
+                  </div>
+                  <button class="btn btn-secondary" id="btnLoadFh4Map" type="button">Load map</button>
+                  <input type="file" id="fh4MapInput" accept="image/*" class="sr-only">
+                  <button class="btn btn-secondary" id="btnCalibrateMap" type="button" aria-expanded="false" aria-controls="reconCalDrawer">Calibrate</button>
+                </div>
+              </div>
+
+              <div class="pb" id="reconPaneBody">
+                <canvas id="reconCv" role="img" aria-label="Spatial reconstruction map awaiting a crash dump."></canvas>
+
+                <!-- Floating Glass Layer Filter Pill -->
+                <div class="recon-legend-pill" id="reconLegendPill">
+                  <button type="button" class="layer-chip on" data-layer="map" aria-pressed="true"><span class="cdot"></span>Map</button>
+                  <button type="button" class="layer-chip on" data-layer="landmarks" aria-pressed="true"><span class="cdot"></span>Landmarks</button>
+                  <button type="button" class="layer-chip on" data-layer="skids" aria-pressed="true"><span class="cdot"></span>Skids</button>
+                  <button type="button" class="layer-chip on" data-layer="vectors" aria-pressed="true"><span class="cdot"></span>Vectors</button>
+                  <button type="button" class="layer-chip on" data-layer="grid" aria-pressed="true"><span class="cdot"></span>Grid</button>
+                </div>
+
+                <!-- Legacy JSON Map Anchor Placement Pill -->
+                <div class="recon-anchor-pill" id="reconAnchorPill">
+                  <span class="anchor-label">Legacy anchor:</span>
+                  <button type="button" class="anchor-btn on" data-anchor="m68">M68 Motorway</button>
+                  <button type="button" class="anchor-btn" data-anchor="edinburgh">Edinburgh</button>
+                  <button type="button" class="anchor-btn" data-anchor="festival">Horizon Festival</button>
+                  <span id="anchorCoordTxt" class="mono">(drag pin)</span>
+                </div>
+
+                <!-- Collapsible Map Alignment / Calibration Drawer -->
+                <div class="recon-cal-drawer" id="reconCalDrawer" aria-hidden="true">
+                  <div class="cal-head">
+                    <span>FH4 map calibration</span>
+                    <button type="button" class="btn btn-ghost" id="btnCloseCalDrawer">Close</button>
+                  </div>
+                  <div class="cal-source-row">
+                    <span>Source: <b id="calMapSourceLabel" data-source="vector">Vector fallback</b></span>
+                    <button type="button" class="btn btn-ghost" id="btnToggleBackdropSource">Use vector</button>
+                  </div>
+                  <div class="cal-grid2">
+                    <div class="cal-field"><label for="calMinX">World min X</label><input type="number" step="50" id="calMinX" class="cal-num"></div>
+                    <div class="cal-field"><label for="calMaxX">World max X</label><input type="number" step="50" id="calMaxX" class="cal-num"></div>
+                    <div class="cal-field"><label for="calMinZ">World min Z</label><input type="number" step="50" id="calMinZ" class="cal-num"></div>
+                    <div class="cal-field"><label for="calMaxZ">World max Z</label><input type="number" step="50" id="calMaxZ" class="cal-num"></div>
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Offset X (E/W)</span><b id="valOffsetX">0 m</b></div>
+                    <input type="range" id="calOffsetX" min="-3000" max="3000" step="10" value="0" aria-label="Offset X">
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Offset Z (N/S)</span><b id="valOffsetZ">0 m</b></div>
+                    <input type="range" id="calOffsetZ" min="-3000" max="3000" step="10" value="0" aria-label="Offset Z">
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Scale X</span><b id="valScaleX">1.000</b></div>
+                    <input type="range" id="calScaleX" min="0.50" max="1.50" step="0.005" value="1.00" aria-label="Scale X">
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Scale Z</span><b id="valScaleZ">1.000</b></div>
+                    <input type="range" id="calScaleZ" min="0.50" max="1.50" step="0.005" value="1.00" aria-label="Scale Z">
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Brightness</span><b id="valBrightness">0.45</b></div>
+                    <input type="range" id="calBrightness" min="0.15" max="1.00" step="0.05" value="0.45" aria-label="Map brightness">
+                  </div>
+                  <div class="cal-row">
+                    <div class="cal-row-head"><span>Opacity</span><b id="valOpacity">0.92</b></div>
+                    <input type="range" id="calOpacity" min="0.10" max="1.00" step="0.05" value="0.92" aria-label="Map opacity">
+                  </div>
+                  <div id="calLegacySection" class="cal-legacy-section">
+                    <div class="cal-legacy-title">Legacy run anchor presets</div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      <button type="button" class="anchor-btn" data-anchor="m68">M68 Motorway</button>
+                      <button type="button" class="anchor-btn" data-anchor="edinburgh">Edinburgh</button>
+                      <button type="button" class="anchor-btn" data-anchor="festival">Horizon Festival</button>
+                    </div>
+                  </div>
+                  <div class="cal-footer">
+                    <span>Saved locally</span>
+                    <button type="button" class="btn btn-secondary" id="btnCalReset">Reset defaults</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 3: CRASH PULSE (Asymmetric 8:4 Split) -->
+          <section class="view" id="panel-pulse" role="tabpanel" aria-labelledby="tab-pulse" data-v="pulse" hidden>
+            <div class="grid-8-4">
+              <article class="card card-standard pane-full">
+                <div class="ph"><span>Crash pulse · resultant |a| vs t</span><span>Δv = ∫a·dt</span></div>
+                <div class="pb">
+                  <div class="chart-frame">
+                    <canvas id="pulseCv" role="img" aria-label="Crash pulse chart awaiting a crash dump."></canvas>
+                    <div class="empty-overlay show" id="emptyPulse">
+                      <div class="empty-msg">Open a .json crash dump to inspect the deceleration pulse.</div>
+                      <div class="empty-actions">
+                        <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                        <button type="button" class="btn btn-secondary" data-action="open-profile" style="display:none">Open Driver profile</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <div class="col-stack">
+                <div class="mgrid" id="pulseMetrics"></div>
+                <article class="card card-standard" style="flex:1 1 auto;">
+                  <div class="ph"><span>Integrated velocity</span><span>v(t)</span></div>
+                  <div class="pb">
+                    <div class="chart-frame"><canvas id="pulseVel" role="img" aria-label="Velocity curve awaiting a crash dump."></canvas></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 4: BIOMECHANICS (Asymmetric 8:4 Split + Semicircle HIC Gauge) -->
+          <section class="view" id="panel-biomech" role="tabpanel" aria-labelledby="tab-biomech" data-v="biomech" hidden>
+            <div class="grid-8-4">
+              <article class="card card-standard pane-full">
+                <div class="ph"><span>Head resultant acceleration · HIC window</span><span id="hicMeta" class="mono">—</span></div>
+                <div class="pb">
+                  <div class="chart-frame">
+                    <canvas id="hicCv" role="img" aria-label="Head injury criterion chart awaiting a crash dump."></canvas>
+                    <div class="empty-overlay show" id="emptyBiomech">
+                      <div class="empty-msg">Open a .json crash dump to compute HIC36.</div>
+                      <div class="empty-actions">
+                        <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                        <button type="button" class="btn btn-secondary" data-action="open-profile" style="display:none">Open Driver profile</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <div class="col-stack">
+                <div class="mgrid" id="bioMetrics"></div>
+                <article class="card card-standard" style="flex:1 1 auto;">
+                  <div class="ph"><span>Injury risk assessment</span><span>HIC₃₆</span></div>
+                  <div class="pb hic-gauge-box">
+                    <div class="hic-semi-wrap">
+                      <svg class="hic-semi-svg" id="hicSemiSvg" viewBox="10 6 180 96" aria-hidden="true">
+                        <path d="M 20 96 A 80 80 0 0 1 180 96" class="gauge-track" stroke-width="10"/>
+                        <path id="hicGaugeArc" d="M 20 96 A 80 80 0 0 1 180 96" class="gauge-arc" data-sev="minor"
+                          stroke-width="10" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+                        <line id="hicGaugeTick" x1="13" y1="96" x2="27" y2="96" class="gauge-tick" transform="rotate(0 100 96)"/>
+                        <text id="hicGaugeVal" x="100" y="76" text-anchor="middle" class="gauge-val-big">—</text>
+                        <text id="hicGaugeSub" x="100" y="92" text-anchor="middle" class="gauge-lbl">Standby</text>
+                      </svg>
+                      <div class="hic-scale-row"><span>0 · none</span><span>700 · AIS3</span><span>1500</span></div>
+                    </div>
+                    <div class="hic-marker-row"><div class="marker" id="hicMarker" style="left:0%"></div></div>
+                    <div class="injury-text" id="injuryText"></div>
+                    <div class="note">HIC is computed on resultant head acceleration upsampled to 1 kHz per FMVSS 208 and ECE R94.</div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 5: KINEMATICS (Asymmetric 5:7 Split) -->
+          <section class="view" id="panel-kinematics" role="tabpanel" aria-labelledby="tab-kinematics" data-v="kinematics" hidden>
+            <div class="grid-5-7">
+              <article class="card card-standard pane-full">
+                <div class="ph"><span>CAD chassis · 360° PDOF protractor</span><span id="kClock" class="mono">—</span></div>
+                <div class="pb kin-svg-wrap"><svg id="vehSvg" viewBox="0 0 340 340" aria-label="Vehicle chassis PDOF diagram"></svg></div>
+              </article>
+              <article class="card card-standard pane-full">
+                <div class="ph"><span>Δv polar vector diagram</span><span>Body frame</span></div>
+                <div class="pb">
+                  <div class="chart-frame"><canvas id="dvCv" role="img" aria-label="Delta-v polar diagram awaiting a crash dump."></canvas></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 6: SPECTRUM (Full 12-Col Canvas) -->
+          <section class="view" id="panel-spectrum" role="tabpanel" aria-labelledby="tab-spectrum" data-v="spectrum" hidden>
+            <article class="card card-standard pane-full">
+              <div class="ph"><span>Acceleration spectrum · FFT magnitude |A(f)|</span><span id="fftMeta" class="mono">—</span></div>
+              <div class="pb">
+                <div class="chart-frame">
+                  <canvas id="fftCv" role="img" aria-label="Frequency spectrum chart awaiting a crash dump."></canvas>
+                  <div class="empty-overlay show" id="emptySpectrum">
+                    <div class="empty-msg">Open a .json crash dump to view the 256-pt FFT spectrum.</div>
+                    <div class="empty-actions">
+                      <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                      <button type="button" class="btn btn-secondary" data-action="open-profile" style="display:none">Open Driver profile</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 7: TRAJECTORY (Full 12-Col Spatial Plot) -->
+          <section class="view" id="panel-trajectory" role="tabpanel" aria-labelledby="tab-trajectory" data-v="trajectory" hidden>
+            <article class="card card-standard pane-full">
+              <div class="ph"><span id="trajTitle">GPS trajectory · WGS-84 · impact point marked</span><span id="trajMeta" class="mono">—</span></div>
+              <div class="pb">
+                <div class="chart-frame">
+                  <canvas id="trajCv" role="img" aria-label="Trajectory plot awaiting a crash dump."></canvas>
+                  <div class="empty-overlay show" id="emptyTrajectory">
+                    <div class="empty-msg">Open a .json crash dump to map the vehicle trajectory.</div>
+                    <div class="empty-actions">
+                      <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                      <button type="button" class="btn btn-secondary" data-action="open-profile" style="display:none">Open Driver profile</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 8: DATA FRAME (Grouped Channel Bento) -->
+          <section class="view" id="panel-data" role="tabpanel" aria-labelledby="tab-data" data-v="data" hidden>
+            <article class="card card-standard pane-full">
+              <div class="ph">
+                <span>Live parameter frame · 40 channels</span>
+                <div class="data-toolbar">
+                  <div class="segmented" id="dataFilterSeg" role="radiogroup" aria-label="Filter telemetry channels">
+                    <button type="button" class="segmented-opt on" data-group="all" role="radio" aria-checked="true">All</button>
+                    <button type="button" class="segmented-opt" data-group="kinematics" role="radio" aria-checked="false">Kinematics</button>
+                    <button type="button" class="segmented-opt" data-group="imu" role="radio" aria-checked="false">IMU</button>
+                    <button type="button" class="segmented-opt" data-group="gps" role="radio" aria-checked="false">GPS</button>
+                    <button type="button" class="segmented-opt" data-group="attitude" role="radio" aria-checked="false">Attitude</button>
+                    <button type="button" class="segmented-opt" data-group="power" role="radio" aria-checked="false">Power</button>
+                    <button type="button" class="segmented-opt" data-group="forza" id="btnFilterForza" role="radio" aria-checked="false" hidden>Forza</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pb" style="overflow:auto">
+                <div class="dtbl" id="dataTbl"></div>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 9: FORENSIC (7-Step Stepper + Single Contrast SealCard + 7:5 Timeline) -->
+          <section class="view" id="panel-forensic" role="tabpanel" aria-labelledby="tab-forensic" data-v="forensic" hidden>
+            <div class="forensic-layout">
+              <div class="stepper" id="forensicStepper" aria-label="W25Q128 flash audit sequence"></div>
+              <div class="grid-7-5">
+                <article class="card card-contrast seal-card" id="forensicSealCard">
+                  <div class="ph">
+                    <span class="card-title">Data integrity · chain of custody</span>
+                    <span class="card-meta">W25Q128 flash audit</span>
+                  </div>
+                  <div class="pb" style="overflow:auto;display:flex;flex-direction:column;gap:8px;">
+                    <div class="seal-banner" id="fSealBanner">
+                      <span>Hardware write-protect seal</span>
+                      <span id="fSealText">W25Q128 Unlocked</span>
+                    </div>
+                    <div class="kv"><span class="k">Event ID</span><span class="v" id="fEid">—</span></div>
+                    <div class="kv"><span class="k">Captured (UTC)</span><span class="v" id="fTime">—</span></div>
+                    <div class="kv"><span class="k">Trigger</span><span class="v" id="fTrig">—</span></div>
+                    <div class="kv"><span class="k">Write-protect lock</span><span id="fLock" class="lock">Unlocked</span></div>
+                    <div class="kv"><span class="k">Params locked</span><span class="v">28 / 40</span></div>
+                    <div class="kv"><span class="k">Samples</span><span class="v" id="fSamples">—</span></div>
+                    <div class="kv"><span class="k">Integrity</span><span class="badge" id="fVerify">—</span></div>
+                    <div class="hash-row-head">
+                      <span class="hash-label">SHA-256 flash image digest</span>
+                      <button class="btn btn-secondary" id="btnCopyDigest" type="button">Copy digest</button>
+                    </div>
+                    <div class="hash" id="fHash">—</div>
+                    <div class="seal-actions">
+                      <button type="button" class="btn btn-secondary" id="btnVerify">Verify record</button>
+                      <button type="button" class="btn btn-danger" id="btnTamper">Simulate tamper</button>
+                      <button type="button" class="btn btn-secondary" id="btnReport">Export report</button>
+                    </div>
+                    <div class="note" id="forensicNote">The digest is computed over the crash-critical payload. Altering any locked value changes the digest, so tampering is mathematically detectable.</div>
+                  </div>
+                </article>
+                <article class="card card-standard forensic-timeline-wrap">
+                  <div class="ph"><span>Acquisition timeline</span><span>Pipeline</span></div>
+                  <div class="pb">
+                    <div class="chart-frame"><canvas id="timelineCv" role="img" aria-label="Acquisition timeline in boot state."></canvas></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 10: REPORT -->
+          <section class="view" id="panel-report" role="tabpanel" aria-labelledby="tab-report" data-v="report" hidden>
+            <div class="report-stack">
+              <article class="card card-standard seq-card">
+                <div class="ph"><span>Crash sequence reconstruction · frame-by-frame</span><span id="seqMeta" class="mono">—</span></div>
+                <div class="pb">
+                  <div class="chart-frame"><canvas id="seqCv" role="img" aria-label="Crash sequence strip awaiting a crash dump."></canvas></div>
+                </div>
+              </article>
+              <article class="card card-standard report-paper">
+                <div class="ph">
+                  <span>Forensic incident narrative</span>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="btn btn-secondary" id="btnPrintReport" type="button">Print or save as PDF</button>
+                    <button class="btn btn-secondary" id="btnDownloadReport" type="button">Export report</button>
+                  </div>
+                </div>
+                <div class="pb" style="overflow:auto;">
+                  <div class="report-kpis" id="reportKpiStrip" style="display:none"></div>
+                  <div class="rpt" id="reportBody">
+                    <div class="empty">Open a .json crash dump or .csv trip log to reconstruct the forensic narrative.</div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 11: DRIVER PROFILE -->
+          <section class="view" id="panel-driver_profile" role="tabpanel" aria-labelledby="tab-driver_profile" data-v="driver_profile" hidden>
+            <div class="dp-stack" style="position:relative;">
+              <div class="dp-kpis" id="driverProfileMetrics"></div>
+
+              <article class="card card-standard dp-chart-card">
+                <div class="ph">
+                  <span>Trip speed &amp; pedal profile</span>
+                  <span id="profileChartMeta" class="mono">—</span>
+                </div>
+                <div class="pb">
+                  <div class="chart-frame">
+                    <canvas id="driverProfileChart" role="img" aria-label="Driver profile chart awaiting a CSV trip log."></canvas>
+                    <div class="empty-overlay show" id="emptyDriverProfile">
+                      <div class="empty-msg">Open a .csv trip log to analyze driver risk and harsh events.</div>
+                      <div class="empty-actions">
+                        <button type="button" class="btn btn-primary" data-action="open-file">Open file</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <div class="dp-risk-grid">
+                <article class="card card-standard">
+                  <div class="ph">
+                    <span>Driver risk breakdown</span>
+                    <span id="riskVerdictBadge" class="lock">Standby</span>
+                  </div>
+                  <div class="pb">
+                    <div class="risk-ring-layout">
+                      <svg class="risk-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+                        <circle cx="56" cy="56" r="42" class="gauge-track" stroke-width="8"/>
+                        <circle id="driverRiskArc" cx="56" cy="56" r="42" class="gauge-arc" data-sev="minor"
+                          stroke-width="8" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 56 56)"/>
+                        <line id="driverRiskTick" x1="56" y1="8" x2="56" y2="20" class="gauge-tick" transform="rotate(0 56 56)"/>
+                        <text id="driverRiskGaugeVal" x="56" y="56" text-anchor="middle" class="gauge-val-big">—</text>
+                        <text x="56" y="72" text-anchor="middle" class="gauge-sub">/ 100</text>
+                      </svg>
+                      <div class="risk-ring-info">
+                        <div class="kpi-label">Driver risk index (0–100)</div>
+                        <div class="driver-risk-bar"><div class="marker" id="driverRiskMarker" style="left:0%"></div></div>
+                        <div class="hic-scale-row"><span>0 · Low</span><span>50 · Mod</span><span>100</span></div>
+                      </div>
+                    </div>
+                    <div id="driverRiskText" style="margin-top:12px;"></div>
+                    <div class="note" id="driverRiskSummary">Risk is calculated from sudden braking differentials, throttle aggression transients, sustained speeding, and crash triggers.</div>
+                  </div>
+                </article>
+
+                <article class="card card-standard">
+                  <div class="ph"><span>Harsh driving incident log</span><span id="harshEventsCount" class="mono">0 events</span></div>
+                  <div class="pb evlog" id="harshEventsList" style="max-height:280px;">
+                    <div class="empty">Awaiting CSV trip log.</div>
+                  </div>
+                </article>
+              </div>
+
+              <article class="card card-standard">
+                <div class="ph">
+                  <span>Forensic driver profile &amp; telematics report</span>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="btn btn-secondary" id="btnPrintProfileReport" type="button">Print or save as PDF</button>
+                    <button class="btn btn-secondary" id="btnExportProfileReport" type="button">Export report</button>
+                  </div>
+                </div>
+                <div class="pb rpt" id="driverProfileReportCard">
+                  <div class="empty">Open a long-term CSV log to generate the telematics investigation narrative.</div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FLOATING REPLAY DOCK (Non-overlapping footer inside .center) -->
+      <div class="dock-anchor">
+        <div class="scrub dock is-disabled" role="region" aria-label="Replay transport">
+          <div class="transport-group">
+            <button type="button" class="tbtn" id="btnPlayPause" title="Play or pause (Space)" aria-pressed="false" disabled>Play</button>
+            <button type="button" class="tbtn" id="btnStepPrev" title="Previous frame (Left arrow)" disabled>Prev</button>
+            <button type="button" class="tbtn" id="btnStepNext" title="Next frame (Right arrow)" disabled>Next</button>
+            <button type="button" class="tbtn impact-btn" id="btnJumpImpact" title="Jump to impact (T=0)" disabled>Jump to impact</button>
+
+            <div class="segmented" id="replaySpeedSeg" role="radiogroup" aria-label="Playback speed">
+              <button type="button" class="segmented-opt" data-rate="0.1" role="radio" aria-checked="false" disabled>0.1x</button>
+              <button type="button" class="segmented-opt" data-rate="0.25" role="radio" aria-checked="false" disabled>0.25x</button>
+              <button type="button" class="segmented-opt" data-rate="0.5" role="radio" aria-checked="false" disabled>0.5x</button>
+              <button type="button" class="segmented-opt on" data-rate="1" role="radio" aria-checked="true" disabled>1x</button>
+              <button type="button" class="segmented-opt" data-rate="2" role="radio" aria-checked="false" disabled>2x</button>
+            </div>
+            <select id="replaySpeed" class="sr-only" title="Replay speed" disabled>
+              <option value="0.1">0.1x</option>
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+
+          <span id="rStart" class="scrub-time-pill mono">—</span>
+          <div class="scrub-track-wrap">
+            <canvas id="scrubTrackCv" aria-hidden="true"></canvas>
+            <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay frame scrubber" disabled>
+          </div>
+          <span id="rNow" class="scrub-time-pill mono">—</span>
+          <span id="rRelTime" class="scrub-rel-pill mono">T = —</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR COLUMN -->
+    <aside class="right-inspector" aria-label="Verdict and live telemetry">
+      <article class="card card-standard inspector-card">
+        <div class="inspector-head">
+          <span class="inspector-title">Verdict</span>
+          <span class="verdict-tag" id="verdictBadge">Standby</span>
+        </div>
+        <div class="verdict-card" id="verdictCard" data-sev="standby">
+          <div class="verdict none" id="verdict">No event</div>
+          <div id="impactLine" class="impact-line">Open a crash dump or trip log to inspect telemetry.</div>
+        </div>
+      </article>
+
+      <article class="card card-standard inspector-card">
+        <div class="inspector-head">
+          <span class="inspector-title">Key metrics</span>
+          
+        </div>
+        <div>
+          <div class="kv"><span class="k">Peak |a|</span><span class="v" id="mPeak">—</span></div>
+          <div class="kv kv-dv"><span class="k">Δv</span><span class="badge badge-moderate" id="dvClipBadge" style="display:none">Sensor clipped</span><span class="v" id="mDv">—</span></div>
+          <div class="kv"><span class="k">PDOF</span><span class="v" id="mPdof">—</span></div>
+          <div class="kv"><span class="k">CSI</span><span class="v" id="mCsi">—</span></div>
+          <div class="kv"><span class="k">HIC₃₆</span><span class="v" id="mHic">—</span></div>
+          <div class="kv"><span class="k">Pulse duration</span><span class="v" id="mDur">—</span></div>
+          <div class="kv"><span class="k">Rollover</span><span class="v" id="mRoll">—</span></div>
+        </div>
+      </article>
+
+      <article class="card card-standard inspector-card">
+        <div class="inspector-head">
+          <span class="inspector-title">Driver input</span>
+          <span id="indAbs" class="abs-pill">ABS</span>
+        </div>
+        <div class="input-cluster">
+          <div class="pedal-row">
+            <div class="pedal-head"><span>Throttle</span><b id="valThrottle">0%</b></div>
+            <div class="pedal-track"><div class="pedal-fill thr" id="barThrottle"></div></div>
+          </div>
+          <div class="pedal-row">
+            <div class="pedal-head"><span>Brake</span><b id="valBrake">0%</b></div>
+            <div class="pedal-track"><div class="pedal-fill brk" id="barBrake"></div></div>
+          </div>
+          <div class="steer-gear-row">
+            <svg id="steerDialSvg" viewBox="0 0 56 56" width="50" height="50" aria-label="Steering angle dial">
+              <circle cx="28" cy="28" r="24" class="dial-outer"/>
+              <line x1="28" y1="2" x2="28" y2="7" class="dial-top"/>
+              <g id="steerWheelGrp" transform="rotate(0 28 28)">
+                <circle cx="28" cy="28" r="18" class="dial-rim"/>
+                <rect x="26.5" y="7" width="3" height="6" rx="1" class="dial-marker"/>
+                <line x1="11" y1="28" x2="45" y2="28" class="dial-spoke"/>
+                <line x1="28" y1="28" x2="28" y2="45" class="dial-spoke"/>
+                <circle cx="28" cy="28" r="4.5" class="dial-hub"/>
+              </g>
+            </svg>
+            <div class="gear-box">
+              <div class="gear-readout">
+                <span class="gear-badge" id="valGear">P</span>
+                <span class="steer-meta-lbl">Steer <b id="valSteer" class="steer-val-b">0.0°</b></span>
+              </div>
+              <div class="pedal-row">
+                <div class="pedal-head"><span>RPM</span><b id="valRpm">900</b></div>
+                <div class="pedal-track"><div class="pedal-fill rpm" id="barRpm" style="width:12%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Compact Record Seal Status (card-standard so at most ONE black card is ever on screen) -->
+      <article class="card card-standard inspector-card">
+        <div class="inspector-head">
+          <span class="inspector-title">Record seal</span>
+          <span id="rLock" class="lock">Unlocked</span>
+        </div>
+        <div>
+          <div class="kv"><span class="k">Checksum</span><span class="badge" id="rVerify">—</span></div>
+        </div>
+      </article>
+
+      <article class="card card-standard inspector-card">
+        <div class="inspector-head">
+          <span class="inspector-title">Live vitals</span>
+        </div>
+        <div class="inspector-kv-2col">
+          <div class="kv"><span class="k">Speed</span><span class="v" id="lSpeed">0.0 km/h</span></div>
+          <div class="kv"><span class="k">|a|</span><span class="v" id="lAcc">0.00 g</span></div>
+          <div class="kv"><span class="k">Supply</span><span class="v on" id="lVolt">12.0 V</span></div>
+          <div class="kv"><span class="k">Roll</span><span class="v" id="lRoll">0.0°</span></div>
+        </div>
+      </article>
+    </aside>
+  </div>
+
+  <!-- PERSISTENT SLIDE-OVER SESSION DRAWER (placed after rail/inspector in DOM focus order) -->
+  <aside class="session-drawer" id="sessionDrawer" aria-hidden="true" aria-label="Acquisition session details" inert>
+    <div class="drawer-head">
+      <span class="drawer-title">Acquisition session</span>
+      <button type="button" class="btn btn-ghost" id="btnCloseSessionDrawer" aria-label="Close session drawer">Close</button>
+    </div>
+    <div class="drawer-sect">
+      <div class="drawer-st">Acquisition state</div>
+      <div class="fsm" id="fsm"></div>
+    </div>
+    <div class="drawer-sect">
+      <div class="drawer-st">Trigger sources</div>
+      <div id="triggers"></div>
+    </div>
+    <div class="drawer-sect">
+      <div class="drawer-st">Acquisition stats</div>
+      <div class="counter"><span>Sampling</span><b>100 Hz</b></div>
+      <div class="counter"><span>Samples</span><b id="cSamples">0</b></div>
+      <div class="counter"><span>Buffer</span><b id="cBuffer">0 / 2000</b></div>
+      <div class="counter"><span>Elapsed</span><b id="cTime">0.00 s</b></div>
+      <div class="counter"><span>Events</span><b id="cEvents">0</b></div>
+    </div>
+    <div class="drawer-sect">
+      <div class="drawer-st">Event log</div>
+      <div class="evlog" id="evlog"><div class="empty">No events captured.</div></div>
+    </div>
+  </aside>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/views-overview.js"></script>
+<script src="js/views-recon.js"></script>
+<script src="js/views-evidence.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

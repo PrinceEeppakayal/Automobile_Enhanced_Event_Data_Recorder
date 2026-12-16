@@ -1,0 +1,212 @@
+/* eEDR Workstation — Impact, Biomechanics, Kinematics & Spectrum Views */
+
+/* Asymmetric 8:4 Split for Crash Pulse & Biomechanics */
+.grid-8-4 {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+/* Asymmetric 5:7 Split for Kinematics (CAD Chassis + Polar Delta-v) */
+.grid-5-7 {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pane-full {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.grid-8-4 .card > .ph,
+.grid-5-7 .card > .ph,
+#panel-spectrum .pane-full > .ph {
+  padding: var(--space-3) var(--space-4);
+}
+
+.grid-8-4 .card > .pb,
+.grid-5-7 .card > .pb,
+#panel-spectrum .pane-full > .pb {
+  padding: var(--space-3) var(--space-4);
+}
+
+.grid-8-4 .card > .pb:not(.hic-gauge-box),
+.grid-5-7 .card > .pb:not(.kin-svg-wrap),
+#panel-spectrum .pane-full > .pb {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-8-4 .chart-frame,
+.grid-5-7 .chart-frame,
+#panel-spectrum .chart-frame {
+  flex: 1 1 auto;
+  min-height: 190px;
+}
+
+.grid-8-4 .mgrid {
+  gap: var(--space-2);
+}
+
+.grid-8-4 .mcell {
+  padding: var(--space-3);
+}
+
+.grid-8-4 .chart-frame canvas,
+.grid-5-7 .chart-frame canvas,
+#panel-spectrum .chart-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kin-svg-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+}
+
+#vehSvg {
+  width: min(100%, 540px);
+  max-width: 540px;
+  max-height: min(100%, 540px);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  display: block;
+}
+
+/* HIC36 Semicircle Gauge Box */
+.hic-gauge-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hic-semi-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+}
+
+.hic-semi-svg {
+  width: clamp(210px, 78%, 272px);
+  height: auto;
+  aspect-ratio: 180 / 96;
+  max-height: 152px;
+  display: block;
+  overflow: visible;
+}
+
+.hic-semi-svg .gauge-arc {
+  stroke-linecap: butt;
+}
+
+.hic-semi-svg .gauge-val-big {
+  font-family: var(--font-ui);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  fill: var(--color-text-1);
+}
+
+.hic-semi-svg .gauge-lbl,
+.hic-semi-svg .gauge-sub {
+  font-size: var(--type-caption-size);
+  fill: var(--color-text-3);
+}
+
+.hic-scale-row {
+  display: flex;
+  justify-content: space-between;
+  width: clamp(210px, 78%, 272px);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  color: var(--color-text-3);
+}
+
+.hic-marker-row {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-landmark-emerald) 0%, var(--color-severity-moderate) 47%, var(--color-severity-severe) 100%);
+  margin: var(--space-1) 0;
+}
+
+.hic-marker-row .marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 15px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-1);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  transform: translateX(-50%);
+}
+
+.injury-text {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text-1);
+}
+
+.injury-text.is-empty {
+  color: var(--color-text-3);
+}
+
+.injury-text[data-sev="minor"] {
+  color: var(--color-severity-minor);
+}
+
+.injury-text[data-sev="moderate"] {
+  color: var(--color-severity-moderate);
+}
+
+.injury-text[data-sev="severe"] {
+  color: var(--color-severity-severe);
+}
+
+.note {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-3);
+}
+
+@media (max-width: 1099.98px) {
+  .grid-8-4,
+  .grid-5-7 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pane-full {
+    min-height: 280px;
+  }
+
+  .grid-8-4 .chart-frame,
+  .grid-5-7 .chart-frame,
+  #panel-spectrum .chart-frame {
+    min-height: 220px;
+  }
+}

@@ -1,0 +1,290 @@
+/* eEDR Workstation Design Tokens v0.2.0 — Generated 1:1 from tokens.json */
+
+:root {
+  /* Typography */
+  --font-ui: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --type-caption-size: 11px;
+  --type-caption-line: 16px;
+  --type-caption-weight: 500;
+  --type-caption-tracking: 0.01em;
+  --type-caption-family: var(--font-ui);
+
+  --type-body-size: 13px;
+  --type-body-line: 20px;
+  --type-body-weight: 400;
+  --type-body-tracking: 0;
+  --type-body-family: var(--font-ui);
+
+  --type-label-size: 12px;
+  --type-label-line: 16px;
+  --type-label-weight: 500;
+  --type-label-tracking: 0.01em;
+  --type-label-family: var(--font-ui);
+
+  --type-title-size: 15px;
+  --type-title-line: 22px;
+  --type-title-weight: 600;
+  --type-title-tracking: -0.01em;
+  --type-title-family: var(--font-ui);
+
+  --type-value-size: 13px;
+  --type-value-line: 20px;
+  --type-value-weight: 500;
+  --type-value-tracking: 0;
+  --type-value-family: var(--font-mono);
+
+  --type-kpi-size: 32px;
+  --type-kpi-line: 36px;
+  --type-kpi-weight: 500;
+  --type-kpi-tracking: -0.03em;
+  --type-kpi-family: var(--font-ui);
+
+  --type-display-size: 72px;
+  --type-display-line: 72px;
+  --type-display-weight: 500;
+  --type-display-tracking: -0.04em;
+  --type-display-family: var(--font-ui);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radii */
+  --radius-control: 10px;
+  --radius-tile: 14px;
+  --radius-card: 20px;
+  --radius-hero: 28px;
+  --radius-pill: 999px;
+
+  /* Sizes */
+  --size-target-desktop: 32px;
+  --size-target-touch: 44px;
+  --size-control-sm: 32px;
+  --size-control-md: 40px;
+  --size-rail-width: 72px;
+  --size-right-column: 320px;
+  --size-dock-max-width: 960px;
+  --size-min-text: 11px;
+
+  /* Motion */
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --dur-impact: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-linear: linear;
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-card: 1;
+  --z-rail: 10;
+  --z-dock: 20;
+  --z-drawer: 30;
+  --z-popover: 40;
+  --z-overlay: 50;
+
+  /* Breakpoints */
+  --breakpoint-compact: 1100px;
+  --breakpoint-medium: 1280px;
+  --breakpoint-wide: 1600px;
+
+  /* Print stylesheet tokens (high-contrast white courtroom output) */
+  --print-bg: #ffffff;
+  --print-surface: #ffffff;
+  --print-surface-subtle: #f3f4f6;
+  --print-surface-kpi: #f9fafb;
+  --print-border: #d1d5db;
+  --print-text-1: #111827;
+  --print-text-2: #4b5563;
+  --print-text-body: #1f2937;
+  --print-accent: #0369a1;
+  --print-num: #b45309;
+
+  /* Default theme (dark) semantic tokens */
+  --color-bg: #06080b;
+  --color-surface: #0e1318;
+  --color-surface-raised: #151c23;
+  --color-surface-contrast: #000000;
+  --color-border: rgba(255,255,255,0.08);
+  --color-border-strong: rgba(255,255,255,0.40);
+  --color-grid: #26303a;
+  --color-text-1: #eef2f5;
+  --color-text-2: #b0bac3;
+  --color-text-3: #8795a2;
+  --color-on-contrast-1: #eef2f5;
+  --color-on-contrast-2: #aeb8c1;
+  --color-accent: #d6ff3d;
+  --color-on-accent: #0a0d05;
+  --color-focus: #d6ff3d;
+  --color-severity-minor: #4cc9f0;
+  --color-severity-moderate: #f5a524;
+  --color-severity-severe: #ff5470;
+  --color-series-a: #8ea2ff;
+  --color-series-b: #c792ff;
+  --color-series-c: #8fb8a8;
+  --color-accent-border: rgba(214,255,61,0.45);
+  --color-playhead: #d6ff3d;
+  --color-on-contrast-focus: #d6ff3d;
+  --color-on-contrast-severe: #ff5470;
+  --color-on-contrast-surface: #151c23;
+  --color-on-contrast-border: rgba(255,255,255,0.42);
+  --color-on-danger: #06080b;
+  --color-skeleton: #151c23;
+  --color-skeleton-sheen: rgba(255,255,255,0.06);
+  --color-glass-surface: rgba(14,19,24,0.78);
+  --color-glass-border: rgba(255,255,255,0.12);
+  --color-landmark-cyan: #38bdf8;
+  --color-landmark-amber: #f59e0b;
+  --color-landmark-blue: #60a5fa;
+  --color-landmark-emerald: #10b981;
+  --color-landmark-violet: #a78bfa;
+  --color-landmark-rose: #fb7185;
+  --color-landmark-slate: #94a3b8;
+  --color-map-sea: #0b1622;
+  --color-map-land: #10141b;
+  --color-map-land-stroke: #1d354d;
+  --color-map-water-stroke: #1c3852;
+  --color-map-river: #162d44;
+  --color-map-road: rgba(148,163,184,0.28);
+  --color-map-road-core: rgba(226,232,240,0.36);
+  --color-map-motorway: rgba(245,158,11,0.72);
+  --color-map-dirt: rgba(180,120,60,0.32);
+  --color-terrain-forest: rgba(18,28,24,0.55);
+  --color-terrain-moor: rgba(26,22,18,0.45);
+  --color-terrain-highlands: rgba(22,26,36,0.55);
+  --color-terrain-seat: rgba(22,26,36,0.50);
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px -16px rgba(0,0,0,0.55);
+  --elevation-2: 0 1px 0 rgba(255,255,255,0.05) inset, 0 24px 48px -24px rgba(0,0,0,0.70);
+  --elevation-3: 0 32px 80px -32px rgba(0,0,0,0.80);
+}
+
+[data-theme="dark"] {
+  --color-bg: #06080b;
+  --color-surface: #0e1318;
+  --color-surface-raised: #151c23;
+  --color-surface-contrast: #000000;
+  --color-border: rgba(255,255,255,0.08);
+  --color-border-strong: rgba(255,255,255,0.40);
+  --color-grid: #26303a;
+  --color-text-1: #eef2f5;
+  --color-text-2: #b0bac3;
+  --color-text-3: #8795a2;
+  --color-on-contrast-1: #eef2f5;
+  --color-on-contrast-2: #aeb8c1;
+  --color-accent: #d6ff3d;
+  --color-on-accent: #0a0d05;
+  --color-focus: #d6ff3d;
+  --color-severity-minor: #4cc9f0;
+  --color-severity-moderate: #f5a524;
+  --color-severity-severe: #ff5470;
+  --color-series-a: #8ea2ff;
+  --color-series-b: #c792ff;
+  --color-series-c: #8fb8a8;
+  --color-accent-border: rgba(214,255,61,0.45);
+  --color-playhead: #d6ff3d;
+  --color-on-contrast-focus: #d6ff3d;
+  --color-on-contrast-severe: #ff5470;
+  --color-on-contrast-surface: #151c23;
+  --color-on-contrast-border: rgba(255,255,255,0.42);
+  --color-on-danger: #06080b;
+  --color-skeleton: #151c23;
+  --color-skeleton-sheen: rgba(255,255,255,0.06);
+  --color-glass-surface: rgba(14,19,24,0.78);
+  --color-glass-border: rgba(255,255,255,0.12);
+  --color-landmark-cyan: #38bdf8;
+  --color-landmark-amber: #f59e0b;
+  --color-landmark-blue: #60a5fa;
+  --color-landmark-emerald: #10b981;
+  --color-landmark-violet: #a78bfa;
+  --color-landmark-rose: #fb7185;
+  --color-landmark-slate: #94a3b8;
+  --color-map-sea: #0b1622;
+  --color-map-land: #10141b;
+  --color-map-land-stroke: #1d354d;
+  --color-map-water-stroke: #1c3852;
+  --color-map-river: #162d44;
+  --color-map-road: rgba(148,163,184,0.28);
+  --color-map-road-core: rgba(226,232,240,0.36);
+  --color-map-motorway: rgba(245,158,11,0.72);
+  --color-map-dirt: rgba(180,120,60,0.32);
+  --color-terrain-forest: rgba(18,28,24,0.55);
+  --color-terrain-moor: rgba(26,22,18,0.45);
+  --color-terrain-highlands: rgba(22,26,36,0.55);
+  --color-terrain-seat: rgba(22,26,36,0.50);
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px -16px rgba(0,0,0,0.55);
+  --elevation-2: 0 1px 0 rgba(255,255,255,0.05) inset, 0 24px 48px -24px rgba(0,0,0,0.70);
+  --elevation-3: 0 32px 80px -32px rgba(0,0,0,0.80);
+}
+
+[data-theme="light"] {
+  --color-bg: #e9eaec;
+  --color-surface: #f7f7f8;
+  --color-surface-raised: #ffffff;
+  --color-surface-contrast: #0b0c0e;
+  --color-border: rgba(0,0,0,0.08);
+  --color-border-strong: rgba(0,0,0,0.45);
+  --color-grid: #d3d6da;
+  --color-text-1: #0b0c0e;
+  --color-text-2: #444b53;
+  --color-text-3: #5d656e;
+  --color-on-contrast-1: #eef2f5;
+  --color-on-contrast-2: #aeb8c1;
+  --color-accent: #d6ff3d;
+  --color-on-accent: #0a0d05;
+  --color-focus: #0b0c0e;
+  --color-severity-minor: #06708f;
+  --color-severity-moderate: #8f5400;
+  --color-severity-severe: #a30b2c;
+  --color-series-a: #3d56d6;
+  --color-series-b: #8a3fe0;
+  --color-series-c: #3f7a68;
+  --color-accent-border: rgba(10,13,5,0.50);
+  --color-playhead: #0b0c0e;
+  --color-on-contrast-focus: #d6ff3d;
+  --color-on-contrast-severe: #ff5470;
+  --color-on-contrast-surface: #181b20;
+  --color-on-contrast-border: rgba(255,255,255,0.42);
+  --color-on-danger: #ffffff;
+  --color-skeleton: #e2e4e8;
+  --color-skeleton-sheen: rgba(255,255,255,0.65);
+  --color-glass-surface: rgba(247,247,248,0.80);
+  --color-glass-border: rgba(0,0,0,0.10);
+  --color-landmark-cyan: #0284c7;
+  --color-landmark-amber: #b45309;
+  --color-landmark-blue: #2563eb;
+  --color-landmark-emerald: #047857;
+  --color-landmark-violet: #7c3aed;
+  --color-landmark-rose: #be123c;
+  --color-landmark-slate: #475569;
+  --color-map-sea: #dbe6f0;
+  --color-map-land: #eef1f4;
+  --color-map-land-stroke: #8ca4ba;
+  --color-map-water-stroke: #7da1c4;
+  --color-map-river: #7ca3c7;
+  --color-map-road: rgba(71,85,105,0.34);
+  --color-map-road-core: rgba(255,255,255,0.85);
+  --color-map-motorway: rgba(180,83,9,0.78);
+  --color-map-dirt: rgba(146,94,46,0.42);
+  --color-terrain-forest: rgba(187,214,198,0.45);
+  --color-terrain-moor: rgba(218,205,188,0.45);
+  --color-terrain-highlands: rgba(198,206,220,0.45);
+  --color-terrain-seat: rgba(202,210,224,0.42);
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(11,12,14,0.04), 0 8px 24px -12px rgba(11,12,14,0.10);
+  --elevation-2: 0 2px 4px rgba(11,12,14,0.05), 0 18px 40px -18px rgba(11,12,14,0.14);
+  --elevation-3: 0 24px 64px -24px rgba(11,12,14,0.18);
+}

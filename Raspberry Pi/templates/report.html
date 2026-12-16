@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post-Crash Analysis Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+    
+    <style>
+        /* ══════════════════════════════════════════════════
+           DESIGN SYSTEM: "EMERGENT" PREMIUM AESTHETIC
+        ══════════════════════════════════════════════════ */
+        :root {
+            --bg-canvas: #09090b;
+            --bg-surface: rgba(255, 255, 255, 0.02);
+            --bg-surface-hover: rgba(255, 255, 255, 0.04);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-divider: rgba(255, 255, 255, 0.05);
+            
+            --status-alert: #f43f5e;
+            --status-alert-bg: rgba(244, 63, 94, 0.08);
+            --status-alert-bd: rgba(244, 63, 94, 0.25);
+            
+            --text-primary: rgba(255, 255, 255, 0.9);
+            --text-secondary: rgba(255, 255, 255, 0.5);
+            
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: "JetBrains Mono", monospace;
+            
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding: 40px 20px;
+        }
+
+        .report-shell {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        .report-header {
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+        }
+
+        .brand-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            margin-top: 4px;
+        }
+
+        /* Alert Banner */
+        .crash-alert {
+            background: var(--status-alert-bg);
+            border: 1px solid var(--status-alert-bd);
+            border-radius: var(--radius-base);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--status-alert);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        /* Data Panel & Seamless List */
+        .data-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-base);
+            padding: 24px;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .seamless-list { display: flex; flex-direction: column; }
+        
+        .seamless-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-divider);
+            font-size: 14px;
+        }
+        
+        .seamless-row:last-child { border-bottom: none; }
+        
+        .seamless-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .seamless-val {
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .val-alert { color: var(--status-alert); font-weight: 600; }
+
+        /* Button */
+        .btn-minimal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-minimal:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--border-subtle);
+        }
+
+        /* ══════════════════════════════════════════════════
+           PRINT MEDIA QUERY (Forces Dark Mode on PDF)
+        ══════════════════════════════════════════════════ */
+        @media print {
+            body {
+                background-color: #09090b !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .btn-minimal {
+                display: none !important;
+            }
+            .report-shell {
+                margin: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-shell">
+        
+        <div class="report-header">
+            <div>
+                <div class="brand-title">Automobile EDR: Official Post-Crash Report</div>
+                <div class="brand-desc">Generated by Advanced HIL Telemetry System</div>
+            </div>
+            <div>
+                <!-- Prints the current date dynamically -->
+                <div class="brand-desc">Log Extracted: <script>document.write(new Date().toLocaleDateString());</script></div>
+            </div>
+        </div>
+        
+        <!-- Jinja2 Logic: Check if crash data was found -->
+        {% if impact %}
+            <div class="crash-alert">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                CRASH EVENT LOGGED IN W25Q128 FLASH MEMORY
+            </div>
+            
+            <div class="data-panel">
+                <span class="panel-title">Exact Moment of Impact Data Vector</span>
+                
+                <div class="seamless-list">
+                    <div class="seamless-row">
+                        <span class="seamless-label">Impact Speed</span>
+                        <span class="seamless-val">{{ impact.data.vehicle.speed }} km/h</span> 
+                    </div>
+                    
+                    <div class="seamless-row">
+                        <span class="seamless-label">Throttle Position</span>
+                        <span class="seamless-val">{{ impact.data.vehicle.throttle }} %</span>
+                    </div>
+                    
+                    <div class="seamless-row">
+                        <span class="seamless-label">Driver Brake Status</span>
+                        <span class="seamless-val">
+                            {% if impact.data.driver.brake == 1 %}
+                                <span class="val-alert">ENGAGED</span>
+                            {% else %}
+                                OFF
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="seamless-row">
+                        <span class="seamless-label">Steering Angle</span>
+                        <span class="seamless-val">{{ impact.data.driver.steering }}°</span>
+                    </div>
+                    
+                    <div class="seamless-row">
+                        <span class="seamless-label">G-Force (X / Y / Z)</span>
+                        <span class="seamless-val">{{ impact.data.impact.ax / 100 }}G / {{ impact.data.impact.ay / 100 }}G / {{ impact.data.impact.az / 100 }}G</span>
+                    </div>
+                    
+                    <div class="seamless-row">
+                        <span class="seamless-label">System Temperature</span>
+                        <span class="seamless-val">{{ impact.data.system.temp }} °C</span>
+                    </div>
+                </div>
+            </div>
+            
+        {% else %}
+            <div class="data-panel" style="text-align: center; color: var(--text-secondary);">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 12px; opacity: 0.5;">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <p>No crash data found in the flash memory.</p>
+                <p style="font-family: var(--font-mono); font-size: 11px; margin-top: 8px;">System is operating normally.</p>
+            </div>
+        {% endif %}
+        
+        <button class="btn-minimal" onclick="window.print()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Export to PDF
+        </button>
+        
+    </div>
+</body>
+</html>

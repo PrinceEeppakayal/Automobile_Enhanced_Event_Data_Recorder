@@ -1,0 +1,102 @@
+================================================================================
+ENHANCED EVENT DATA RECORDER (eEDR) — COMPLETE HARDWARE PORT & PINOUT REFERENCE
+================================================================================
+
+NOTE ON GROUNDING:
+All components (ESP8266, MCP2515 Modules, MPU6050, GPS, W25Q128 Flash, and 
+Raspberry Pi) MUST share a common ground rail on the breadboard.
+
+--------------------------------------------------------------------------------
+1. ESP8266 (NodeMCU) -> PERIPHERAL SENSORS (ECU NODE)
+--------------------------------------------------------------------------------
+A. MPU6050 Accelerometer / Gyroscope (I2C Protocol)
+   - VCC  -> 3.3V (on ESP8266)
+   - GND  -> Common Breadboard GND
+   - SDA  -> GPIO 4 (D2 on NodeMCU)
+   - SCL  -> GPIO 5 (D1 on NodeMCU)
+
+B. GPS Module (UART / SoftwareSerial at 9600 baud)
+   - VCC  -> 3.3V or 5V (depending on module regulator)
+   - GND  -> Common Breadboard GND
+   - TX   -> GPIO 0 (D3 on NodeMCU - GPS_RX_PIN)
+   - RX   -> GPIO 2 (D4 on NodeMCU - GPS_TX_PIN)
+
+--------------------------------------------------------------------------------
+2. ESP8266 (NodeMCU) -> ESP-SIDE MCP2515 CAN MODULE (SPI Protocol)
+--------------------------------------------------------------------------------
+   - VCC  -> 5V (VIN / VU on NodeMCU)
+   - GND  -> Common Breadboard GND
+   - CS   -> GPIO 15 (D8 on NodeMCU)
+   - SI   -> GPIO 13 (D7 on NodeMCU - MOSI)
+   - SO   -> GPIO 12 (D6 on NodeMCU - MISO)
+   - SCK  -> GPIO 14 (D5 on NodeMCU - SCLK)
+   - INT  -> Not Connected
+
+--------------------------------------------------------------------------------
+3. CAN BUS INTERCONNECT (ESP8266 NODE <-> RASPBERRY PI NODE)
+--------------------------------------------------------------------------------
+   - ESP MCP2515 CAN-H (High)  <--->  Raspi MCP2515 CAN-H (High)
+   - ESP MCP2515 CAN-L (Low)   <--->  Raspi MCP2515 CAN-L (Low)
+   - Breadboard Common GND     <--->  Breadboard Common GND
+
+--------------------------------------------------------------------------------
+4. RASPBERRY PI -> PI-SIDE MCP2515 CAN MODULE (SPI0 Bus /dev/spidev0.0)
+--------------------------------------------------------------------------------
+   - VCC  -> Physical Pin 2 or Pin 4 (5V PWR)
+   - GND  -> Common Breadboard GND (e.g., Physical Pin 6, 9, 14, 20, 25, 30)
+   - CS   -> Physical Pin 24 (GPIO 8 / SPI0 CE0)
+   - SI   -> Physical Pin 19 (GPIO 10 / SPI0 MOSI)
+   - SCK  -> Physical Pin 23 (GPIO 11 / SPI0 SCLK)
+   - INT  -> Physical Pin 22 (GPIO 25)
+   - SO   -> Voltage Divider Circuit -> Physical Pin 21 (GPIO 9 / SPI0 MISO)
+             * Safety Voltage Divider (5V to 3.3V protection):
+               - MCP2515 SO -> Breadboard Row A
+               - 1k Ohm Resistor between Row A and Row B
+               - Row B -> Raspberry Pi Physical Pin 21 (MISO)
+               - 2k Ohm Resistor between Row B and Common Ground Rail
+
+--------------------------------------------------------------------------------
+5. RASPBERRY PI -> W25Q128 SPI FLASH MEMORY (SPI1 Bus /dev/spidev1.0)
+   [Dedicated SPI1 bus to avoid collision with CAN module]
+--------------------------------------------------------------------------------
+   - VCC       -> Physical Pin 1 or Pin 17 (3.3V PWR — DO NOT USE 5V!)
+   - GND       -> Physical Pin 39 (or Common Breadboard GND)
+   - CS        -> Physical Pin 11 (GPIO 18 / SPI1 CS0)
+   - D0 (IO0)  -> Physical Pin 38 (GPIO 20 / SPI1 MOSI) [Quad-SPI Data In]
+   - D1 (IO1)  -> Physical Pin 35 (GPIO 19 / SPI1 MISO) [Quad-SPI Data Out]
+   - SLK       -> Physical Pin 40 (GPIO 21 / SPI1 SCLK)
+   - WP / HOLD -> Tie to 3.3V if present on breakout board (not on 6-pin variant)
+
+--------------------------------------------------------------------------------
+6. RASPBERRY PI BOOT CONFIG & CAN / SPI INITIALIZATION COMMANDS
+--------------------------------------------------------------------------------
+A. Boot Configuration (/boot/firmware/config.txt or /boot/config.txt):
+   - Enable SPI0 & MCP2515 CAN Controller (match oscillator to board: 8MHz/16MHz):
+     dtparam=spi=on
+     dtoverlay=mcp2515-can0,oscillator=8000000,interrupt=25
+   - Enable SPI1 for W25Q128 Flash:
+     dtoverlay=spi1-1cs
+   - Disable onboard audio (prevents Pin 35/40 SPI1 conflict):
+     #dtparam=audio=on
+
+B. CAN Interface Wakeup & Initialization Commands (Run on Raspberry Pi):
+   - Bring up / wake up CAN0 interface at 500 kbps:
+     sudo ip link set can0 up type can bitrate 500000
+   - Check CAN0 link status & state:
+     ip -details link show can0
+   - Monitor live incoming CAN frames (debugging):
+     candump can0
+   - Shut down / reset CAN0 interface (if needed):
+     sudo ip link set can0 down
+
+C. SPI Device Verification Command:
+   - Confirm SPI buses are active (/dev/spidev0.1 & /dev/spidev1.0):
+     ls /dev/spi*
+
+--------------------------------------------------------------------------------
+7. SOFTWARE COMMUNICATION PORTS & INTERFACES
+--------------------------------------------------------------------------------
+   - USB Serial (PC HIL Simulator <-> ESP8266) : COM6 (Windows) / /dev/ttyUSB0 (Linux) @ 115200 baud
+   - SocketCAN Network Interface (Raspberry Pi) : can0 @ 500,000 bps (500 kbps)
+   - Flask Telemetry Web Server (Raspberry Pi)  : Port 5000 (http://<PI_IP>:5000)
+================================================================================

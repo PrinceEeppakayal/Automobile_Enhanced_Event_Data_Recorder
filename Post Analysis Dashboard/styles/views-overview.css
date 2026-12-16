@@ -1,0 +1,387 @@
+/* eEDR Workstation — Overview Bento Layout (12-column asymmetric hierarchy) */
+
+.ov-bento {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(220px, 1.38fr) minmax(176px, 1fr) minmax(172px, 1.05fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.ov-bento > .card {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ov-hero {
+  grid-column: span 12;
+  min-height: 220px;
+}
+
+.ov-summary {
+  grid-column: span 12;
+}
+
+.ov-chassis {
+  grid-column: span 4;
+  min-height: 176px;
+}
+
+.ov-traj {
+  grid-column: span 4;
+  min-height: 176px;
+}
+
+.ov-live {
+  grid-column: span 4;
+  min-height: 176px;
+}
+
+.ov-vel {
+  grid-column: span 8;
+  min-height: 172px;
+}
+
+.ov-stats {
+  grid-column: span 4;
+  min-height: 172px;
+}
+
+.ov-bento .card .ph {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Overview Hero Inner Geometry */
+.ov-hero .pb,
+.ov-chassis .pb,
+.ov-traj .pb,
+.ov-live .pb,
+.ov-vel .pb,
+.ov-stats .pb {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.ov-bento .chart-frame {
+  min-height: 108px;
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: minmax(156px, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 136px;
+}
+
+.hero-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
+}
+
+.hero-display-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.hero-display-val,
+.type-display,
+.hero-value {
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  line-height: 1;
+  font-weight: var(--type-display-weight);
+  letter-spacing: var(--type-display-tracking);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--color-text-1);
+}
+
+.hero-display-val.is-empty,
+.type-display.is-empty,
+.hero-value.is-empty {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+
+.hero-display-unit {
+  font-size: var(--type-body-size);
+  line-height: 1;
+  color: var(--color-text-3);
+}
+
+.hero-display-sub {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-2);
+}
+
+.hero-trace-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 136px;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.hero-trace-wrap canvas,
+.ov-bento .chart-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.hero-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-label-size);
+  color: var(--color-text-2);
+  flex-wrap: wrap;
+}
+
+/* Row 2 Overview Widgets */
+.ov-chassis-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+}
+
+.ov-chassis-svg {
+  width: clamp(98px, 7.2vw, 122px);
+  height: clamp(98px, 7.2vw, 122px);
+  flex-shrink: 0;
+}
+
+.chassis-body {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-series-a);
+  stroke-width: 1.5;
+}
+
+.chassis-pdof-line {
+  stroke: var(--color-severity-severe);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.chassis-pdof-dot {
+  fill: var(--color-severity-severe);
+}
+
+.ov-chassis-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ov-live-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+}
+
+.ov-live-gauge {
+  width: clamp(98px, 7.2vw, 122px);
+  height: clamp(98px, 7.2vw, 122px);
+  flex-shrink: 0;
+}
+
+.ov-live-gauge .gauge-lbl {
+  fill: var(--color-text-3);
+  font-weight: 500;
+}
+
+.ov-live-gauge .gauge-val-big {
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  fill: var(--color-text-1);
+}
+
+.ov-live-gauge .gauge-sub {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  fill: var(--color-text-3);
+}
+
+.ov-live-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ov-live-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: clamp(20px, 1.8vw, var(--type-kpi-size));
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: var(--type-kpi-tracking);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--color-text-1);
+  white-space: nowrap;
+}
+
+.ov-stats .pb {
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.ov-stats-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.ov-stats-body .fsm {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: var(--space-1);
+}
+
+.ov-stats-body .fsm .node {
+  flex: 0 0 auto;
+  font-size: var(--type-caption-size);
+  padding: 2px 5px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ov-stats-body .fsm .line {
+  flex: 1 1 2px;
+  min-width: 2px;
+  width: auto;
+}
+
+@media (max-width: 1599.98px) {
+  .ov-stats-body .fsm {
+    gap: 1px;
+  }
+
+  .ov-stats-body .fsm .node {
+    padding: 2px 3.5px;
+    gap: 3px;
+  }
+
+  .ov-stats-body .fsm .node .ic {
+    width: 4.5px;
+    height: 4.5px;
+  }
+
+  .ov-stats-body .fsm .line {
+    min-width: 1px;
+    max-width: 3px;
+  }
+}
+
+.ov-stats-body .counter {
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  padding: 2px 0;
+}
+
+/* Breakpoint 3: Narrow Desktop (1100px - 1279px) */
+@media (max-width: 1279.98px) {
+  .ov-bento {
+    grid-template-rows: auto;
+  }
+
+  .ov-hero {
+    grid-column: span 12;
+  }
+
+  .ov-chassis {
+    grid-column: span 6;
+  }
+
+  .ov-traj {
+    grid-column: span 6;
+  }
+
+  .ov-live {
+    grid-column: span 6;
+  }
+
+  .ov-vel {
+    grid-column: span 6;
+  }
+
+  /* Acquisition stats and event log move exclusively to #sessionDrawer under 1280px */
+  .ov-stats {
+    display: none;
+  }
+}
+
+/* Breakpoint 4: Compact (< 1100px) */
+@media (max-width: 1099.98px) {
+  .ov-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ov-hero,
+  .ov-live,
+  .ov-chassis,
+  .ov-vel,
+  .ov-traj {
+    grid-column: span 1;
+    min-height: 0;
+  }
+
+  .hero-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-trace-wrap {
+    height: 220px;
+    min-height: 220px;
+    max-height: 260px;
+  }
+
+  .ov-bento .chart-frame {
+    min-height: 220px;
+  }
+}

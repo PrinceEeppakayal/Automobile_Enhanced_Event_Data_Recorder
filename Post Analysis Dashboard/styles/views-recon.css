@@ -1,0 +1,380 @@
+/* eEDR Workstation — Geospatial Reconstruction & Trajectory Views */
+
+.recon-card {
+  flex: 1 1 auto;
+  min-height: 400px;
+}
+
+.recon-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recon-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.recon-ctrl-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+#reconPaneBody {
+  padding: 0;
+  position: relative;
+  min-height: 360px;
+  flex: 1 1 auto;
+}
+
+#reconCv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Trajectory View (Flex-stretch full canvas matching views-impact) */
+#panel-trajectory .pane-full {
+  flex: 1 1 auto;
+  min-height: 380px;
+}
+
+#panel-trajectory .pane-full > .pb {
+  display: flex;
+  flex-direction: column;
+}
+
+#panel-trajectory .chart-frame {
+  flex: 1 1 auto;
+  min-height: 280px;
+}
+
+#panel-trajectory .chart-frame > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Floating Glass Layer Filter Pill */
+.recon-legend-pill {
+  position: absolute;
+  top: var(--space-3);
+  right: 58px;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass-surface);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--elevation-3);
+}
+
+.recon-legend-pill.is-hidden {
+  display: none;
+}
+
+.layer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-3);
+  font-size: var(--type-caption-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.layer-chip:hover {
+  color: var(--color-text-1);
+}
+
+.layer-chip .cdot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-grid);
+}
+
+.layer-chip.on {
+  color: var(--color-text-1);
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+}
+
+.layer-chip.on .cdot {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
+}
+
+/* Legacy JSON Map Anchor Placement Pill */
+.recon-anchor-pill {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-popover);
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--color-glass-surface);
+  border: 1px solid var(--color-severity-moderate);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--elevation-3);
+  font-size: var(--type-caption-size);
+  color: var(--color-text-2);
+}
+
+.recon-anchor-pill.show {
+  display: flex;
+}
+
+.anchor-label {
+  color: var(--color-severity-moderate);
+  font-weight: 600;
+}
+
+.anchor-btn {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-text-2);
+  font-size: var(--type-caption-size);
+}
+
+.anchor-btn.on {
+  color: var(--color-severity-moderate);
+  border-color: var(--color-severity-moderate);
+  background: var(--color-surface);
+}
+
+/* Collapsible Map Calibration Glass Drawer */
+.recon-cal-drawer {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-3);
+  width: 320px;
+  max-height: calc(100% - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: calc(var(--z-popover) + 2);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-glass-surface);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--elevation-3);
+}
+
+.recon-cal-drawer.open {
+  display: flex;
+}
+
+.cal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-text-1);
+}
+
+.cal-source-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-caption-size);
+  color: var(--color-text-2);
+}
+
+.cal-source-row b[data-source="raster"] {
+  color: var(--color-series-a);
+}
+
+.cal-source-row b[data-source="vector"] {
+  color: var(--color-severity-minor);
+}
+
+.cal-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cal-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cal-field label,
+.cal-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--type-caption-size);
+  color: var(--color-text-2);
+}
+
+.cal-row-head b {
+  font-family: var(--font-mono);
+  color: var(--color-text-1);
+  font-weight: 500;
+}
+
+.cal-num {
+  width: 100%;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  color: var(--color-text-1);
+}
+
+.cal-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cal-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.cal-legacy-section {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+}
+
+.cal-legacy-title {
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  color: var(--color-severity-moderate);
+}
+
+.cal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--type-caption-size);
+  color: var(--color-text-3);
+}
+
+/* Standby FH4 Map Guidance Banner (non-blocking glass popover) */
+.recon-standby-banner {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: 316px;
+  z-index: var(--z-popover);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--color-glass-surface);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--elevation-3);
+}
+
+.recon-standby-banner.show {
+  display: flex;
+}
+
+.recon-standby-title {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: 600;
+  color: var(--color-text-1);
+}
+
+.recon-standby-sub {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-2);
+}
+
+.recon-standby-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* Directed Empty State Overlay (Log state & Spline standby) */
+.recon-empty-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-popover) + 1);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.recon-empty-overlay.show {
+  display: flex;
+}
+
+@media (max-width: 1099.98px) {
+  #reconPaneBody {
+    min-height: 300px;
+  }
+
+  .recon-legend-pill {
+    right: 58px;
+    top: var(--space-3);
+    max-width: calc(100% - 72px);
+  }
+
+  .recon-standby-banner {
+    max-width: calc(100% - 28px);
+  }
+}

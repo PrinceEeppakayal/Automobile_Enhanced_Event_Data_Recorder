@@ -1,0 +1,74 @@
+# ---------- Operating system / editor ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Node / frontend ----------
+node_modules/
+/.cache/
+dist/
+build/
+.next/
+.env
+.env.*
+!.env.example
+
+# ---------- Arduino / embedded ----------
+*.hex
+*.elf
+*.map
+
+# ---------- Logs / temporary files ----------
+*.log
+*.tmp
+*.temp
+*~
+
+# ---------- Duplicate working copy ----------
+# The "Copy - Copy" folder is a duplicate working copy. Remove this line if you
+# want it tracked.
+Post Analysis Dashboard - Copy - Copy/
+
+# ---------- Design / UI reference material ----------
+Post Analysis Dashboard/Design docs & UI references/
+
+# ---------- Build / QA working folders ----------
+Post Analysis Dashboard/Cache, staged build & screenshots/
+Post Analysis Dashboard/Local dev, build and QA verification tools/
+
+# ---------- Generated runtime data ----------
+/Raspberry Pi/long_term_log.csv
+/Raspberry Pi/W25Q128_FLASH_DUMP.json
+/extracted_crash_event.json
+
+# ---------- Large media ----------
+# GitHub limits individual files to 100 MB. If the original videos are not
+# already handled by Git LFS or releases, uncomment these lines to keep them
+# out of git (the README links to the web-ready copies in docs/videos/ instead).
+# References Documents/edr_final.mp4
+# References Documents/updated_dashboard.mp4
+# docs/videos/*.mp4

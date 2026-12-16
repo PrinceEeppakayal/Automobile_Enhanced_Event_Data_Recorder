@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eEDR – Event Data Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      /* ══════════════════════════════════════════════════
+   DESIGN SYSTEM: "EMERGENT" PREMIUM AESTHETIC
+   Linear / Vercel Monochromatic Minimalist Tokens
+══════════════════════════════════════════════════ */
+      :root {
+        --bg-canvas: #09090b;
+        --bg-surface: rgba(255, 255, 255, 0.02);
+        --bg-surface-hover: rgba(255, 255, 255, 0.04);
+        --bg-surface-subtle: rgba(255, 255, 255, 0.015);
+        --bg-elevated: rgba(255, 255, 255, 0.03);
+
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-divider: rgba(255, 255, 255, 0.05);
+        --border-hover: rgba(255, 255, 255, 0.16);
+
+        /* Sophisticated, Muted Status Accents */
+        --status-success: #10b981;
+        --status-success-bg: rgba(16, 185, 129, 0.1);
+        --status-success-bd: rgba(16, 185, 129, 0.25);
+
+        --status-alert: #f43f5e;
+        --status-alert-bg: rgba(244, 63, 94, 0.08);
+        --status-alert-bd: rgba(244, 63, 94, 0.25);
+
+        --status-warn: #f59e0b;
+        --status-warn-bg: rgba(245, 158, 11, 0.08);
+        --status-warn-bd: rgba(245, 158, 11, 0.25);
+
+        /* Typography Colors */
+        --text-primary: rgba(255, 255, 255, 0.9);
+        --text-secondary: rgba(255, 255, 255, 0.5);
+        --text-tertiary: rgba(255, 255, 255, 0.3);
+
+        /* Typography Fonts */
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        --font-mono: "JetBrains Mono", "Geist Mono", monospace;
+
+        /* Component Radii */
+        --radius-sm: 6px;
+        --radius-base: 8px;
+
+        /* Easing & Transition */
+        --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* ══════════════════════════════════════════════════
+   LAYOUT SHELL
+══════════════════════════════════════════════════ */
+      .shell {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 0 24px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      /* ══════════════════════════════════════════════════
+   HEADER BAR
+══════════════════════════════════════════════════ */
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 0 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        position: relative;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-primary);
+      }
+
+      .brand-info {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+
+      .brand-desc {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+      }
+
+      .header-center {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: var(--status-success-bg);
+        border: 1px solid var(--status-success-bd);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--status-success);
+        transition: var(--transition);
+      }
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--status-success);
+        transition: var(--transition);
+      }
+
+      .status-pill.offline {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+        color: var(--status-alert);
+      }
+      .status-pill.offline .status-dot {
+        background: var(--status-alert);
+      }
+
+      .header-meta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .meta-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .meta-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .meta-value {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-primary);
+      }
+
+      .clock-badge {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-primary);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        padding: 5px 10px;
+        border-radius: var(--radius-sm);
+      }
+
+      /* ══════════════════════════════════════════════════
+   SECTION HEADINGS
+══════════════════════════════════════════════════ */
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      /* ══════════════════════════════════════════════════
+   LIVE TELEMETRY (TOP ROW)
+══════════════════════════════════════════════════ */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 12px;
+      }
+
+      .metric-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 124px;
+        transition: var(--transition);
+        position: relative;
+      }
+
+      .metric-card:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-hover);
+      }
+
+      .metric-card.alert {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+      }
+      .metric-card.alert .metric-value {
+        color: var(--status-alert);
+      }
+
+      .metric-card.warn {
+        background: var(--status-warn-bg);
+        border-color: var(--status-warn-bd);
+      }
+      .metric-card.warn .metric-value {
+        color: var(--status-warn);
+      }
+
+      .metric-label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .metric-value-wrap {
+        display: flex;
+        align-items: baseline;
+        margin: 4px 0 2px;
+      }
+
+      .metric-value {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 300;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        line-height: 1.1;
+        transition: var(--transition);
+      }
+
+      .metric-unit {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--text-tertiary);
+        margin-left: 4px;
+      }
+
+      .metric-sub {
+        font-size: 11px;
+        color: var(--text-tertiary);
+      }
+
+      /* Minimal track line */
+      .metric-track {
+        height: 2px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 1px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+
+      .metric-track-fill {
+        height: 100%;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 1px;
+        width: 0%;
+        transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .metric-card.alert .metric-track-fill {
+        background: var(--status-alert);
+      }
+      .metric-card.warn .metric-track-fill {
+        background: var(--status-warn);
+      }
+
+      /* Gear position card */
+      .gear-card .metric-value {
+        font-size: 32px;
+        font-weight: 400;
+      }
+
+      /* Acceleration (G) Multi-item Card */
+      .gforce-card {
+        grid-column: span 2;
+      }
+
+      .gforce-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 6px;
+      }
+
+      .gforce-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .gforce-axis {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-secondary);
+      }
+
+      .gforce-num {
+        font-family: var(--font-mono);
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--text-primary);
+        transition: var(--transition);
+      }
+
+      /* ══════════════════════════════════════════════════
+   MIDDLE ROW (CHARTS + CRASH ANALYTICS)
+══════════════════════════════════════════════════ */
+      .mid-row {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 16px;
+      }
+
+      /* Charts Panel */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .chart-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition);
+        min-height: 180px;
+      }
+
+      .chart-card:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-hover);
+      }
+
+      .chart-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+      }
+
+      .chart-title {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .chart-live-val {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-primary);
+      }
+
+      .chart-viewport {
+        flex: 1;
+        position: relative;
+        min-height: 110px;
+      }
+
+      /* Crash Analytics Card */
+      .crash-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        transition: var(--transition);
+        position: relative;
+      }
+
+      .crash-card.active {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+      }
+
+      .crash-banner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-divider);
+      }
+
+      .crash-icon-box {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        transition: var(--transition);
+      }
+
+      .crash-card.active .crash-icon-box {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+        color: var(--status-alert);
+      }
+
+      .crash-banner-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .crash-meta-title {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .crash-status-text {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
+        transition: var(--transition);
+      }
+
+      .crash-card.active .crash-status-text {
+        color: var(--status-alert);
+      }
+
+      /* Severity Gauge */
+      .severity-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .severity-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .severity-label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .severity-value {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .severity-meter {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .severity-meter-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #10b981, #f59e0b 60%, #f43f5e);
+        transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .severity-ticks {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      /* Crash Details Grid */
+      .crash-details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .detail-cell {
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-divider);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+        transition: var(--transition);
+      }
+
+      .detail-cell.highlight {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+      }
+
+      .detail-cell-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .detail-cell-val {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text-primary);
+        margin-top: 2px;
+      }
+
+      .detail-cell.highlight .detail-cell-val {
+        color: var(--status-alert);
+      }
+
+      /* Impact Radar */
+      .radar-wrapper {
+        aspect-ratio: 1;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-divider);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .radar-canvas {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ══════════════════════════════════════════════════
+   BOTTOM ROW: SEAMLESS DATA LISTS & GPS
+══════════════════════════════════════════════════ */
+      .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+
+      .data-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 20px;
+        transition: var(--transition);
+      }
+
+      .data-panel:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-hover);
+      }
+
+      .seamless-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .seamless-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border-divider);
+        font-size: 13px;
+      }
+
+      .seamless-row:last-child {
+        border-bottom: none;
+      }
+
+      .seamless-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+
+      .seamless-val {
+        font-family: var(--font-mono);
+        color: var(--text-primary);
+      }
+
+      /* GPS Coordinates Grid */
+      .gps-tiles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .gps-tile {
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-divider);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+      }
+
+      .gps-tile-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      .gps-tile-val {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text-primary);
+      }
+
+      /* ══════════════════════════════════════════════════
+   ALL PARAMETERS TELEMETRY INSPECTOR
+══════════════════════════════════════════════════ */
+      .telemetry-inspector {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 20px;
+      }
+
+      .param-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .param-card {
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-divider);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .param-card:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-subtle);
+      }
+
+      .param-card.param-warn {
+        background: var(--status-warn-bg);
+        border-color: var(--status-warn-bd);
+      }
+      .param-card.param-warn .param-val {
+        color: var(--status-warn);
+      }
+
+      .param-card.param-critical {
+        background: var(--status-alert-bg);
+        border-color: var(--status-alert-bd);
+      }
+      .param-card.param-critical .param-val {
+        color: var(--status-alert);
+      }
+
+      .param-key {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      .param-val {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary);
+        word-break: break-all;
+      }
+
+      /* ══════════════════════════════════════════════════
+   INCIDENT AUDIT TRAIL / CRASH LOGS (SEAMLESS PIPELINE)
+══════════════════════════════════════════════════ */
+      .logs-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-base);
+        padding: 20px;
+      }
+
+      .logs-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .btn-minimal {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 14px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-minimal:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-hover);
+      }
+
+      .btn-minimal-sm {
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: var(--transition);
+      }
+
+      .btn-minimal-sm:hover {
+        background: var(--bg-surface-hover);
+        border-color: var(--border-hover);
+        color: var(--text-primary);
+      }
+
+      #logList {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #logList li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-divider);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      #logList li:last-child {
+        border-bottom: none;
+      }
+
+      .log-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      #replayChart {
+        margin-top: 16px;
+        max-height: 180px;
+      }
+
+      /* ══════════════════════════════════════════════════
+   SUBTLE ALERT VEIL (CRASH EVENT)
+══════════════════════════════════════════════════ */
+      #crash-flash {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        background: var(--status-alert);
+        opacity: 0;
+        z-index: 9998;
+        transition: opacity 80ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #crash-flash.flash {
+        opacity: 0.06;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-canvas);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="crash-flash"></div>
+
+    <div class="shell">
+      <!-- ── HEADER ─────────────────────────────────────── -->
+      <header>
+        <div class="brand">
+          <div class="brand-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <div class="brand-info">
+            <div class="brand-title">eEDR Telemetry</div>
+            <div class="brand-desc">Blackbox v2.1 // System Active</div>
+          </div>
+        </div>
+
+        <div class="header-center">
+          <div class="status-pill" id="conn-pill">
+            <div class="status-dot" id="conn-dot"></div>
+            <span id="conn-label">LIVE</span>
+          </div>
+        </div>
+
+        <div class="header-meta">
+          <div class="meta-item">
+            <span class="meta-label">Uptime</span>
+            <span class="meta-value" id="h-uptime">0.0s</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Frequency</span>
+            <span class="meta-value" id="h-rate">–</span>
+          </div>
+          <div class="clock-badge" id="clock">00:00:00</div>
+          
+          <!-- ── NEW DOWNLOAD REPORT BUTTON ── -->
+          <a href="/report" target="_blank" class="btn-minimal" style="text-decoration: none; margin-left: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 18 15 15"></polyline>
+            </svg>
+            Crash Report
+          </a>
+        </div>
+      </header>
+
+      <!-- ── 1. LIVE TELEMETRY METRICS ─────────────────── -->
+      <section>
+        <div class="section-header">
+          <span class="section-title">Core Telemetry</span>
+        </div>
+
+        <div class="metrics-grid">
+          <!-- Speed -->
+          <div class="metric-card" id="card-speed">
+            <div class="metric-label">Speed</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-speed">–</span>
+              <span class="metric-unit">km/h</span>
+            </div>
+            <div class="metric-sub" id="vs-speed">Target: Nominal</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-speed"></div>
+            </div>
+          </div>
+
+          <!-- Throttle -->
+          <div class="metric-card" id="card-throttle">
+            <div class="metric-label">Throttle</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-throttle">–</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div class="metric-sub" id="vs-throttle">Pedal Position</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-throttle"></div>
+            </div>
+          </div>
+
+          <!-- Brake -->
+          <div class="metric-card" id="card-brake">
+            <div class="metric-label">Brake</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-brake">–</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div class="metric-sub" id="vs-brake">Hydraulic Pressure</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-brake"></div>
+            </div>
+          </div>
+
+          <!-- RPM -->
+          <div class="metric-card" id="card-rpm">
+            <div class="metric-label">Engine RPM</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-rpm">–</span>
+            </div>
+            <div class="metric-sub" id="vs-rpm">Crankshaft Speed</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-rpm"></div>
+            </div>
+          </div>
+
+          <!-- Gear -->
+          <div class="metric-card gear-card" id="card-gear">
+            <div class="metric-label">Gear</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-gear">–</span>
+            </div>
+            <div class="metric-sub">Transmission Mode</div>
+          </div>
+
+          <!-- Steering -->
+          <div class="metric-card" id="card-steer">
+            <div class="metric-label">Steering</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-steer">–</span>
+              <span class="metric-unit">°</span>
+            </div>
+            <div class="metric-sub" id="vs-steer">Wheel Angle</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-steer"></div>
+            </div>
+          </div>
+
+          <!-- Yaw Rate -->
+          <div class="metric-card" id="card-yaw">
+            <div class="metric-label">Yaw Rate</div>
+            <div class="metric-value-wrap">
+              <span class="metric-value" id="v-yaw">–</span>
+              <span class="metric-unit">°/s</span>
+            </div>
+            <div class="metric-sub">Angular Velocity</div>
+            <div class="metric-track">
+              <div class="metric-track-fill" id="b-yaw"></div>
+            </div>
+          </div>
+
+          <!-- Acceleration (AX, AY, AZ) -->
+          <div class="metric-card gforce-card">
+            <div class="metric-label">Acceleration (G)</div>
+            <div class="gforce-row">
+              <div class="gforce-item">
+                <span class="gforce-axis">AX</span>
+                <span class="gforce-num" id="v-ax">–</span>
+              </div>
+              <div class="gforce-item">
+                <span class="gforce-axis">AY</span>
+                <span class="gforce-num" id="v-ay">–</span>
+              </div>
+              <div class="gforce-item">
+                <span class="gforce-axis">AZ</span>
+                <span class="gforce-num" id="v-az">–</span>
+              </div>
+            </div>
+            <div class="metric-sub" style="margin-top: 10px">
+              3-Axis Inertial Measurement
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 2. TIME-SERIES ANALYTICS & CRASH MONITOR ─────── -->
+      <section class="mid-row">
+        <!-- Charts (4 Grid) -->
+        <div>
+          <div class="section-header">
+            <span class="section-title">Telemetry Time-Series</span>
+          </div>
+          <div class="charts-grid">
+            <!-- Speed Chart -->
+            <div class="chart-card">
+              <div class="chart-top">
+                <span class="chart-title">Speed Curve</span>
+                <span class="chart-live-val" id="cv-speed">–</span>
+              </div>
+              <div class="chart-viewport">
+                <canvas id="chart-speed"></canvas>
+              </div>
+            </div>
+
+            <!-- Throttle / Brake Chart -->
+            <div class="chart-card">
+              <div class="chart-top">
+                <span class="chart-title">Throttle vs Brake</span>
+                <span class="chart-live-val" id="cv-throttle">–</span>
+              </div>
+              <div class="chart-viewport">
+                <canvas id="chart-throttle"></canvas>
+              </div>
+            </div>
+
+            <!-- Acceleration Chart -->
+            <div class="chart-card">
+              <div class="chart-top">
+                <span class="chart-title">3-Axis Inertial Forces</span>
+                <span class="chart-live-val" id="cv-accel">–</span>
+              </div>
+              <div class="chart-viewport">
+                <canvas id="chart-accel"></canvas>
+              </div>
+            </div>
+
+            <!-- RPM Chart -->
+            <div class="chart-card">
+              <div class="chart-top">
+                <span class="chart-title">Engine RPM</span>
+                <span class="chart-live-val" id="cv-rpm">–</span>
+              </div>
+              <div class="chart-viewport"><canvas id="chart-rpm"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crash Analytics Panel -->
+        <div>
+          <div class="section-header">
+            <span class="section-title">Incident Detection</span>
+          </div>
+          <div class="crash-card" id="crash-panel">
+            <div class="crash-banner">
+              <div class="crash-icon-box" id="crash-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <div class="crash-banner-text">
+                <span class="crash-meta-title">Status</span>
+                <span class="crash-status-text" id="crash-state"
+                  >SYSTEM NOMINAL</span
+                >
+              </div>
+            </div>
+
+            <!-- Severity Gauge -->
+            <div class="severity-block">
+              <div class="severity-head">
+                <span class="severity-label">Severity Index</span>
+                <span class="severity-value" id="sev-val">0.00</span>
+              </div>
+              <div class="severity-meter">
+                <div class="severity-meter-fill" id="sev-bar"></div>
+              </div>
+              <div class="severity-ticks">
+                <span>Nominal</span>
+                <span>Moderate</span>
+                <span>Critical</span>
+              </div>
+            </div>
+
+            <!-- Crash Vector Details -->
+            <div class="crash-details-grid">
+              <div class="detail-cell" id="d-direction">
+                <div class="detail-cell-label">Impact Vector</div>
+                <div class="detail-cell-val" id="dv-direction">–</div>
+              </div>
+              <div class="detail-cell" id="d-rollover">
+                <div class="detail-cell-label">Rollover State</div>
+                <div class="detail-cell-val" id="dv-rollover">NO</div>
+              </div>
+              <div class="detail-cell" id="d-ax">
+                <div class="detail-cell-label">Peak AX</div>
+                <div class="detail-cell-val" id="dv-ax">–</div>
+              </div>
+              <div class="detail-cell" id="d-ay">
+                <div class="detail-cell-label">Peak AY</div>
+                <div class="detail-cell-val" id="dv-ay">–</div>
+              </div>
+            </div>
+
+            <!-- Impact Radar -->
+            <div class="radar-wrapper">
+              <canvas class="radar-canvas" id="radar-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 3. SEAMLESS DATA LISTS & GPS ───────────────── -->
+      <section class="bottom-grid">
+        <!-- Vehicle Dynamics -->
+        <div class="data-panel">
+          <div class="section-header">
+            <span class="section-title">Vehicle Dynamics</span>
+          </div>
+          <div class="seamless-list">
+            <div class="seamless-row">
+              <span class="seamless-label">Steering Angle</span>
+              <span class="seamless-val"><span id="t-steer">–</span>°</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Yaw Velocity</span>
+              <span class="seamless-val"><span id="t-yaw">–</span>°/s</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Lateral G (AY)</span>
+              <span class="seamless-val"><span id="t-ay">–</span> g</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Longitudinal G (AX)</span>
+              <span class="seamless-val"><span id="t-ax">–</span> g</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Vertical G (AZ)</span>
+              <span class="seamless-val"><span id="t-az">–</span> g</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Powertrain -->
+        <div class="data-panel">
+          <div class="section-header">
+            <span class="section-title">Powertrain Telemetry</span>
+          </div>
+          <div class="seamless-list">
+            <div class="seamless-row">
+              <span class="seamless-label">Engine RPM</span>
+              <span class="seamless-val" id="t-rpm">–</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Vehicle Velocity</span>
+              <span class="seamless-val"><span id="t-speed">–</span> km/h</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Throttle Input</span>
+              <span class="seamless-val"><span id="t-throttle">–</span>%</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Braking Input</span>
+              <span class="seamless-val"><span id="t-brake">–</span>%</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Gear Selection</span>
+              <span class="seamless-val" id="t-gear">–</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GPS Navigation -->
+        <div class="data-panel">
+          <div class="section-header">
+            <span class="section-title">Global Positioning</span>
+          </div>
+          <div class="gps-tiles">
+            <div class="gps-tile">
+              <div class="gps-tile-label">Latitude</div>
+              <div class="gps-tile-val" id="g-lat">–</div>
+            </div>
+            <div class="gps-tile">
+              <div class="gps-tile-label">Longitude</div>
+              <div class="gps-tile-val" id="g-lng">–</div>
+            </div>
+          </div>
+          <div class="seamless-list" style="margin-top: 12px">
+            <div class="seamless-row">
+              <span class="seamless-label">Session Duration</span>
+              <span class="seamless-val" id="g-uptime">–</span>
+            </div>
+            <div class="seamless-row">
+              <span class="seamless-label">Fix Integrity</span>
+              <span class="seamless-val" style="color: var(--status-success)"
+                >RTK FIXED</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 4. ALL PARAMETERS (LIVE TELEMETRY INSPECTOR) ── -->
+      <section class="telemetry-inspector">
+        <div class="section-header">
+          <span class="section-title"
+            >Telemetry Parameter Stream (Audit Payload)</span
+          >
+        </div>
+        <div class="param-grid" id="paramGrid"></div>
+      </section>
+
+      <!-- ── 5. CRASH LOGS & REPLAY AUDIT TRAIL ──────────── -->
+      <section class="logs-section">
+        <div class="logs-header">
+          <div class="section-header" style="margin-bottom: 0">
+            <span class="section-title">Incident Audit Logs</span>
+          </div>
+          <button class="btn-minimal" onclick="loadLogs()">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 2v6h-6"></path>
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+              <path d="M3 22v-6h6"></path>
+              <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+            </svg>
+            Fetch Records
+          </button>
+        </div>
+        <ul id="logList">
+          <li style="color: var(--text-tertiary)">
+            Click 'Fetch Records' to query recorded incident files.
+          </li>
+        </ul>
+        <canvas id="replayChart"></canvas>
+      </section>
+    </div>
+    <!-- /shell -->
+
+    <!-- ══════════════════════════════════════════════════
+     JAVASCRIPT LOGIC & TELEMETRY STREAM
+══════════════════════════════════════════════════ -->
+    <script>
+      "use strict";
+
+      /* ── Configuration ────────────────────────────────────── */
+      const API_URL = "/data";
+      const POLL_MS = 200;
+      const MAX_PTS = 60;
+      const MAX_SPEED = 200;
+      const MAX_RPM = 8000;
+
+      /* ── Master Clock ─────────────────────────────────────── */
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clock").textContent = now
+          .toTimeString()
+          .slice(0, 8);
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      /* ── Minimal Chart.js Design Defaults ─────────────────── */
+      const CHART_DEFAULTS = {
+        animation: false,
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+        },
+        scales: {
+          x: {
+            display: false,
+            type: "category",
+          },
+          y: {
+            display: true,
+            grid: {
+              color: "rgba(255, 255, 255, 0.04)",
+              drawBorder: false,
+            },
+            ticks: {
+              color: "rgba(255, 255, 255, 0.3)",
+              font: { family: "'JetBrains Mono', monospace", size: 9 },
+              maxTicksLimit: 3,
+            },
+            border: { display: false },
+          },
+        },
+        elements: {
+          point: { radius: 0 },
+          line: {
+            tension: 0.35,
+            borderWidth: 1.5,
+            fill: true,
+          },
+        },
+      };
+
+      function makeLabels() {
+        return Array.from({ length: MAX_PTS }, () => "");
+      }
+
+      function makeDataset(color, label, data = []) {
+        return {
+          label,
+          data,
+          borderColor: color,
+          backgroundColor: hexToRgba(color, 0.04),
+          fill: true,
+        };
+      }
+
+      function hexToRgba(hex, alpha) {
+        if (hex.startsWith("rgba")) return hex;
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      function pushPoint(chart, datasetIdx, value) {
+        const ds = chart.data.datasets[datasetIdx];
+        ds.data.push(value);
+        if (ds.data.length > MAX_PTS) ds.data.shift();
+        chart.data.labels.push("");
+        if (chart.data.labels.length > MAX_PTS) chart.data.labels.shift();
+      }
+
+      function buildChart(id, datasets, yOptions = {}) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return null;
+        const ctx = canvas.getContext("2d");
+        const cfg = JSON.parse(JSON.stringify(CHART_DEFAULTS));
+        cfg.scales.y = { ...cfg.scales.y, ...yOptions };
+        return new Chart(ctx, {
+          type: "line",
+          data: { labels: makeLabels(), datasets },
+          options: cfg,
+        });
+      }
+
+      /* Initialize 4 Time-Series Charts with Sophisticated Palette */
+      const chartSpeed = buildChart(
+        "chart-speed",
+        [makeDataset("#e2e8f0", "Speed")],
+        { min: 0, max: MAX_SPEED, suggestedMax: 120 },
+      );
+
+      const chartThrottle = buildChart(
+        "chart-throttle",
+        [makeDataset("#10b981", "Throttle"), makeDataset("#f43f5e", "Brake")],
+        { min: 0, max: 100 },
+      );
+
+      const chartAccel = buildChart(
+        "chart-accel",
+        [
+          makeDataset("#60a5fa", "ax"),
+          makeDataset("#f59e0b", "ay"),
+          makeDataset("#a78bfa", "az"),
+        ],
+        { min: -4, max: 4 },
+      );
+
+      const chartRpm = buildChart(
+        "chart-rpm",
+        [makeDataset("#94a3b8", "RPM")],
+        { min: 0, max: MAX_RPM },
+      );
+
+      /* ── Minimalist Vector Impact Radar ───────────────────── */
+      const radarCanvas = document.getElementById("radar-canvas");
+      const rCtx = radarCanvas ? radarCanvas.getContext("2d") : null;
+
+      function drawRadar(ax, ay, crash) {
+        if (!rCtx || !radarCanvas) return;
+        const W = (radarCanvas.width = radarCanvas.offsetWidth);
+        const H = (radarCanvas.height = radarCanvas.offsetHeight);
+        const cx = W / 2,
+          cy = H / 2;
+        const R = Math.min(cx, cy) - 14;
+
+        rCtx.clearRect(0, 0, W, H);
+
+        // Concentric reference rings
+        [0.33, 0.66, 1].forEach((factor) => {
+          rCtx.beginPath();
+          rCtx.arc(cx, cy, R * factor, 0, Math.PI * 2);
+          rCtx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+          rCtx.lineWidth = 1;
+          rCtx.stroke();
+        });
+
+        // Crosshairs
+        rCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        rCtx.lineWidth = 1;
+        rCtx.setLineDash([3, 5]);
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy - R);
+        rCtx.lineTo(cx, cy + R);
+        rCtx.stroke();
+        rCtx.beginPath();
+        rCtx.moveTo(cx - R, cy);
+        rCtx.lineTo(cx + R, cy);
+        rCtx.stroke();
+        rCtx.setLineDash([]);
+
+        // Axis Labels
+        rCtx.fillStyle = "rgba(255, 255, 255, 0.25)";
+        rCtx.font = "9px 'JetBrains Mono', monospace";
+        rCtx.textAlign = "center";
+        rCtx.fillText("FRONT", cx, cy - R + 9);
+        rCtx.fillText("REAR", cx, cy + R - 3);
+        rCtx.textAlign = "left";
+        rCtx.fillText("L", cx - R + 4, cy + 3);
+        rCtx.textAlign = "right";
+        rCtx.fillText("R", cx + R - 4, cy + 3);
+
+        // Vehicle footprint indicator
+        rCtx.fillStyle = "rgba(255, 255, 255, 0.04)";
+        rCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        rCtx.beginPath();
+        rCtx.roundRect(cx - 8, cy - 14, 16, 28, 3);
+        rCtx.fill();
+        rCtx.stroke();
+
+        // Inertial force vector
+        const scale = R / 4.5;
+        const fx = cx + ay * scale;
+        const fy = cy - ax * scale;
+
+        const mag = Math.sqrt(ax * ax + ay * ay);
+        if (mag > 0.05) {
+          rCtx.beginPath();
+          rCtx.moveTo(cx, cy);
+          rCtx.lineTo(fx, fy);
+          rCtx.strokeStyle = crash
+            ? "rgba(244, 63, 94, 0.7)"
+            : "rgba(255, 255, 255, 0.3)";
+          rCtx.lineWidth = 1.5;
+          rCtx.stroke();
+        }
+
+        // Vector position node
+        rCtx.beginPath();
+        rCtx.arc(fx, fy, crash ? 5 : 3.5, 0, Math.PI * 2);
+        rCtx.fillStyle = crash ? "#f43f5e" : "#ffffff";
+        rCtx.fill();
+
+        if (crash) {
+          rCtx.beginPath();
+          rCtx.arc(fx, fy, 8, 0, Math.PI * 2);
+          rCtx.strokeStyle = "rgba(244, 63, 94, 0.4)";
+          rCtx.lineWidth = 1;
+          rCtx.stroke();
+        }
+      }
+
+      /* ── DOM & Helper Utilities ───────────────────────────── */
+      const $ = (id) => document.getElementById(id);
+      const set = (id, val) => {
+        const el = $(id);
+        if (el) el.textContent = val;
+      };
+
+      function bar(id, pct) {
+        const el = $(id);
+        if (el) el.style.width = Math.min(100, Math.max(0, pct)) + "%";
+      }
+
+      function cardAlert(id, on) {
+        $(id)?.classList.toggle("alert", on);
+      }
+      function cardWarn(id, on) {
+        $(id)?.classList.toggle("warn", on);
+      }
+
+      /* ── Polling Frequency (Rate) Tracker ─────────────────── */
+      let lastTs = 0,
+        frameCount = 0,
+        rateLabel = "–";
+      function trackRate(ts) {
+        frameCount++;
+        if (lastTs && ts - lastTs > 1000) {
+          rateLabel = frameCount + " Hz";
+          frameCount = 0;
+          lastTs = ts;
+          set("h-rate", rateLabel);
+        } else if (!lastTs) {
+          lastTs = ts;
+        }
+      }
+
+      let peakAx = 0,
+        peakAy = 0;
+
+      /* ── All Parameters Inspector Panel ───────────────────── */
+      const PARAM_WARN_THRESHOLDS = {
+        speed: 80,
+        rpm: 5000,
+        throttle: 80,
+        brake: 60,
+        severity: 1.5,
+      };
+
+      const PARAM_CRITICAL_THRESHOLDS = {
+        speed: 130,
+        rpm: 6500,
+        brake: 70,
+        severity: 3.0,
+      };
+
+      function updateAllParams(data) {
+        const grid = $("paramGrid");
+        if (!grid) return;
+
+        const existingCards = grid.querySelectorAll(".param-card");
+        const keys = Object.keys(data);
+
+        if (existingCards.length !== keys.length) {
+          grid.innerHTML = "";
+          keys.forEach((key) => {
+            const card = document.createElement("div");
+            card.className = "param-card";
+            card.dataset.key = key;
+            card.innerHTML = `
+        <div class="param-key">${key}</div>
+        <div class="param-val" id="pv-${key}">–</div>
+      `;
+            grid.appendChild(card);
+          });
+        }
+
+        keys.forEach((key) => {
+          const val = data[key];
+          const el = $(`pv-${key}`);
+          const card = grid.querySelector(`.param-card[data-key="${key}"]`);
+          if (!el || !card) return;
+
+          let display;
+          if (typeof val === "boolean") {
+            display = val ? "TRUE" : "FALSE";
+          } else if (typeof val === "number") {
+            display = Number.isInteger(val) ? String(val) : val.toFixed(4);
+          } else {
+            display = String(val);
+          }
+
+          el.textContent = display;
+
+          card.classList.remove("param-critical", "param-warn");
+          const isCrashKey = key === "crash" || key === "rollover";
+          const isCriticalBool = isCrashKey && val === true;
+          const isCriticalNum =
+            typeof val === "number" &&
+            PARAM_CRITICAL_THRESHOLDS[key] !== undefined &&
+            val >= PARAM_CRITICAL_THRESHOLDS[key];
+          const isWarnNum =
+            typeof val === "number" &&
+            PARAM_WARN_THRESHOLDS[key] !== undefined &&
+            val >= PARAM_WARN_THRESHOLDS[key] &&
+            !isCriticalNum;
+
+          if (isCriticalBool || isCriticalNum) {
+            card.classList.add("param-critical");
+          } else if (isWarnNum) {
+            card.classList.add("param-warn");
+          }
+        });
+      }
+
+      /* ── Main Data Stream Cycle ───────────────────────────── */
+      async function fetchAndUpdate() {
+        let d;
+        try {
+          const res = await fetch(API_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error(res.status);
+          d = await res.json();
+
+          const pill = $("conn-pill");
+          if (pill) pill.classList.remove("offline");
+          set("conn-label", "LIVE");
+        } catch (e) {
+          const pill = $("conn-pill");
+          if (pill) pill.classList.add("offline");
+          set("conn-label", "OFFLINE");
+          return;
+        }
+
+        trackRate(Date.now());
+
+        // 1. Telemetry Inspector Payload
+        updateAllParams(d);
+
+        // 2. Header Status
+        set("h-uptime", d.uptime + "s");
+
+        // 3. Core Telemetry Cards
+        set("v-speed", d.speed.toFixed(1));
+        set(
+          "vs-speed",
+          d.speed > 100 ? "Caution: High Velocity" : "Nominal Cruise",
+        );
+        bar("b-speed", (d.speed / MAX_SPEED) * 100);
+        cardAlert("card-speed", d.speed > 130);
+        cardWarn("card-speed", d.speed > 100 && d.speed <= 130);
+
+        set("v-throttle", d.throttle.toFixed(1));
+        bar("b-throttle", d.throttle);
+        cardWarn("card-throttle", d.throttle > 80);
+
+        set("v-brake", d.brake.toFixed(1));
+        bar("b-brake", d.brake);
+        cardAlert("card-brake", d.brake > 70);
+
+        set("v-rpm", d.rpm.toLocaleString());
+        bar("b-rpm", (d.rpm / MAX_RPM) * 100);
+        cardAlert("card-rpm", d.rpm > 6500);
+        cardWarn("card-rpm", d.rpm > 5000 && d.rpm <= 6500);
+
+        set("v-gear", d.gear);
+
+        set("v-steer", d.steering.toFixed(1));
+        bar("b-steer", (Math.abs(d.steering) / 45) * 100);
+
+        set("v-yaw", (d.yaw_rate * 57.3).toFixed(2));
+        bar("b-yaw", (Math.abs(d.yaw_rate) / 0.5) * 100);
+
+        set("v-ax", d.ax.toFixed(3));
+        set("v-ay", d.ay.toFixed(3));
+        set("v-az", d.az.toFixed(3));
+
+        ["ax", "ay", "az"].forEach((axis) => {
+          const el = $("v-" + axis);
+          if (!el) return;
+          const v = Math.abs(parseFloat(el.textContent));
+          el.style.color =
+            v > 2
+              ? "var(--status-alert)"
+              : v > 1
+                ? "var(--status-warn)"
+                : "var(--text-primary)";
+        });
+
+        // 4. Update Time-Series Charts
+        if (chartSpeed) {
+          pushPoint(chartSpeed, 0, d.speed);
+          chartSpeed.update("none");
+          set("cv-speed", d.speed.toFixed(1) + " km/h");
+        }
+
+        if (chartThrottle) {
+          pushPoint(chartThrottle, 0, d.throttle);
+          pushPoint(chartThrottle, 1, d.brake);
+          chartThrottle.update("none");
+          set(
+            "cv-throttle",
+            `T:${d.throttle.toFixed(0)}% B:${d.brake.toFixed(0)}%`,
+          );
+        }
+
+        if (chartAccel) {
+          pushPoint(chartAccel, 0, d.ax);
+          pushPoint(chartAccel, 1, d.ay);
+          pushPoint(chartAccel, 2, d.az);
+          chartAccel.update("none");
+          set(
+            "cv-accel",
+            `${d.ax.toFixed(2)} / ${d.ay.toFixed(2)} / ${d.az.toFixed(2)}`,
+          );
+        }
+
+        if (chartRpm) {
+          pushPoint(chartRpm, 0, d.rpm);
+          chartRpm.update("none");
+          set("cv-rpm", d.rpm.toLocaleString() + " rpm");
+        }
+
+        // 5. Crash / Incident Panel
+        const crash = d.crash;
+        const panel = $("crash-panel");
+        if (panel) panel.classList.toggle("active", crash);
+
+        if (crash) {
+          set("crash-state", "IMPACT DETECTED");
+          $("crash-flash")?.classList.add("flash");
+          setTimeout(() => $("crash-flash")?.classList.remove("flash"), 120);
+        } else {
+          set("crash-state", "SYSTEM NOMINAL");
+        }
+
+        const sevPct = Math.min(100, (d.severity / 6) * 100);
+        const sevBar = $("sev-bar");
+        if (sevBar) sevBar.style.width = sevPct + "%";
+        set("sev-val", d.severity.toFixed(3));
+
+        set("dv-direction", d.direction || "–");
+        $("d-direction")?.classList.toggle("highlight", crash);
+
+        set("dv-rollover", d.rollover ? "CRITICAL ⚠" : "NORMAL");
+        $("d-rollover")?.classList.toggle("highlight", d.rollover);
+
+        if (Math.abs(d.impact_x) > Math.abs(peakAx)) peakAx = d.impact_x;
+        if (Math.abs(d.impact_y) > Math.abs(peakAy)) peakAy = d.impact_y;
+        set("dv-ax", peakAx.toFixed(3) + " g");
+        set("dv-ay", peakAy.toFixed(3) + " g");
+        $("d-ax")?.classList.toggle("highlight", Math.abs(peakAx) > 2);
+        $("d-ay")?.classList.toggle("highlight", Math.abs(peakAy) > 2);
+
+        drawRadar(d.ax, d.ay, crash);
+
+        // 6. Seamless Data Lists
+        set("t-steer", d.steering.toFixed(2));
+        set("t-yaw", (d.yaw_rate * 57.3).toFixed(3));
+        set("t-ay", d.ay.toFixed(3));
+        set("t-ax", d.ax.toFixed(3));
+        set("t-az", d.az.toFixed(3));
+        set("t-rpm", d.rpm.toLocaleString());
+        set("t-speed", d.speed.toFixed(1));
+        set("t-throttle", d.throttle.toFixed(1));
+        set("t-brake", d.brake.toFixed(1));
+        set("t-gear", d.gear);
+
+        // 7. GPS Position
+        set("g-lat", d.lat.toFixed(6));
+        set("g-lng", d.lng.toFixed(6));
+        set("g-uptime", d.uptime + "s");
+      }
+
+      /* ── Start Polling Loop ──────────────────────────────── */
+      fetchAndUpdate();
+      setInterval(fetchAndUpdate, POLL_MS);
+
+      /* ── Incident Audit Logs & Replay ────────────────────── */
+      let replayChart = null;
+
+      async function loadLogs() {
+        try {
+          const res = await fetch("/logs");
+          const logs = await res.json();
+          const list = $("logList");
+          if (!list) return;
+          list.innerHTML = "";
+
+          if (!logs || logs.length === 0) {
+            list.innerHTML =
+              '<li style="color: var(--text-tertiary);">No crash records found on device storage.</li>';
+            return;
+          }
+
+          logs.forEach((file) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+        <span style="flex: 1; font-family: var(--font-mono); color: var(--text-primary);">${file}</span>
+        <div class="log-actions">
+          <button class="btn-minimal-sm" onclick="viewLog('${file}')">Analyze</button>
+          <a class="btn-minimal-sm" href="/download/${file}" target="_blank">JSON</a>
+          <a class="btn-minimal-sm" href="/download_csv/${file}" target="_blank">CSV</a>
+        </div>
+      `;
+            list.appendChild(li);
+          });
+        } catch (err) {
+          console.error("Failed to query logs:", err);
+        }
+      }
+
+      async function viewLog(file) {
+        try {
+          const res = await fetch(`/download/${file}`);
+          const data = await res.json();
+
+          const ax = data.map((d) => d.ax);
+          const ay = data.map((d) => d.ay);
+          const az = data.map((d) => d.az);
+
+          const canvas = $("replayChart");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          if (replayChart) replayChart.destroy();
+
+          replayChart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: ax.map((_, i) => i),
+              datasets: [
+                {
+                  label: "AX",
+                  data: ax,
+                  borderColor: "#60a5fa",
+                  backgroundColor: "rgba(96,165,250,0.04)",
+                  tension: 0.3,
+                  borderWidth: 1.5,
+                },
+                {
+                  label: "AY",
+                  data: ay,
+                  borderColor: "#f59e0b",
+                  backgroundColor: "rgba(245,158,11,0.04)",
+                  tension: 0.3,
+                  borderWidth: 1.5,
+                },
+                {
+                  label: "AZ",
+                  data: az,
+                  borderColor: "#a78bfa",
+                  backgroundColor: "rgba(167,139,250,0.04)",
+                  tension: 0.3,
+                  borderWidth: 1.5,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: "rgba(255, 255, 255, 0.5)",
+                    font: { family: "'JetBrains Mono', monospace", size: 10 },
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  ticks: {
+                    color: "rgba(255, 255, 255, 0.3)",
+                    font: { family: "'JetBrains Mono', monospace", size: 9 },
+                  },
+                  grid: { color: "rgba(255, 255, 255, 0.04)" },
+                },
+                y: {
+                  ticks: {
+                    color: "rgba(255, 255, 255, 0.3)",
+                    font: { family: "'JetBrains Mono', monospace", size: 9 },
+                  },
+                  grid: { color: "rgba(255, 255, 255, 0.04)" },
+                },
+              },
+            },
+          });
+        } catch (err) {
+          console.error("Failed to render replay log:", err);
+        }
+      }
+    </script>
+  </body>
+</html>

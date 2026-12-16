@@ -1,0 +1,192 @@
+/* eEDR Workstation — Deterministic Motion & Reduced-Motion Rules (DESIGN.md §7) */
+
+/* 1. Hero pulse trace left-to-right reveal on load */
+.hero-trace-wrap.is-revealing #heroPulseCv {
+  animation: heroTraceReveal var(--dur-slow) var(--ease-emphasized) both;
+}
+
+@keyframes heroTraceReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 4. Gauge arc stroke-dashoffset transition (bypassed when .is-scrubbing) */
+.gauge-arc {
+  transition: stroke-dashoffset var(--dur-base) var(--ease-standard),
+    stroke var(--dur-base) var(--ease-standard);
+}
+
+.is-scrubbing .gauge-arc,
+.is-scrubbing .driver-risk-bar .marker,
+.is-scrubbing .hic-marker-row .marker {
+  transition: none !important;
+}
+
+.driver-risk-bar .marker,
+.hic-marker-row .marker {
+  transition: left var(--dur-base) var(--ease-standard);
+}
+
+/* 5. Interactive Controls: background & border color transitions only (no scale/lift) */
+.btn,
+button.mini,
+.segmented-opt,
+.tab,
+.layer-chip,
+.anchor-btn,
+button.tbtn {
+  transition: background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+/* 6. View cross-fade on active tab switch */
+.view.on {
+  animation: viewFadeIn var(--dur-base) var(--ease-standard) both;
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 7. Drawers & Popovers (slide 8px + opacity fade) */
+.session-drawer.open,
+.recon-cal-drawer.open {
+  animation: drawerSlideIn var(--dur-base) var(--ease-emphasized) both;
+}
+
+.tab .tab-lbl {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.tab:not(.tooltip-suppressed):hover .tab-lbl {
+  transition-delay: 120ms;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 3. Single Orchestrated T=0 Impact Pulse Ring + Verdict Border Flash */
+.impact-ring-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-severity-severe);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.4);
+  will-change: transform, opacity;
+  z-index: 5;
+}
+
+.impact-ring-overlay[data-sev="minor"] {
+  border-color: var(--color-severity-minor);
+}
+
+.impact-ring-overlay[data-sev="moderate"] {
+  border-color: var(--color-severity-moderate);
+}
+
+.impact-ring-overlay.is-pulsing {
+  animation: impactRingPulse var(--dur-impact) var(--ease-emphasized) forwards;
+}
+
+@keyframes impactRingPulse {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(var(--imp-x, 0px), var(--imp-y, 0px), 0) scale(0.4);
+  }
+  70% {
+    opacity: 0.35;
+    transform: translate3d(var(--imp-x, 0px), var(--imp-y, 0px), 0) scale(2.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--imp-x, 0px), var(--imp-y, 0px), 0) scale(3.4);
+  }
+}
+
+.verdict-card.impact-flash[data-sev="minor"] {
+  animation: verdictFlashMinor var(--dur-impact) var(--ease-emphasized);
+}
+
+.verdict-card.impact-flash[data-sev="moderate"] {
+  animation: verdictFlashModerate var(--dur-impact) var(--ease-emphasized);
+}
+
+.verdict-card.impact-flash[data-sev="severe"],
+.verdict-card.impact-flash[data-sev="rollover"] {
+  animation: verdictFlashSevere var(--dur-impact) var(--ease-emphasized);
+}
+
+@keyframes verdictFlashMinor {
+  0%, 30% {
+    border-top-color: var(--color-severity-minor);
+    border-right-color: var(--color-severity-minor);
+    border-bottom-color: var(--color-severity-minor);
+  }
+  100% {
+    border-top-color: var(--color-border);
+    border-right-color: var(--color-border);
+    border-bottom-color: var(--color-border);
+  }
+}
+
+@keyframes verdictFlashModerate {
+  0%, 30% {
+    border-top-color: var(--color-severity-moderate);
+    border-right-color: var(--color-severity-moderate);
+    border-bottom-color: var(--color-severity-moderate);
+  }
+  100% {
+    border-top-color: var(--color-border);
+    border-right-color: var(--color-border);
+    border-bottom-color: var(--color-border);
+  }
+}
+
+@keyframes verdictFlashSevere {
+  0%, 30% {
+    border-top-color: var(--color-severity-severe);
+    border-right-color: var(--color-severity-severe);
+    border-bottom-color: var(--color-severity-severe);
+  }
+  100% {
+    border-top-color: var(--color-border);
+    border-right-color: var(--color-border);
+    border-bottom-color: var(--color-border);
+  }
+}
+
+/* Reduced motion: collapse all transitions and animations to instant state changes */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
