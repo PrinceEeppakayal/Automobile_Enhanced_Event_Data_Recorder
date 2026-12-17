@@ -324,6 +324,34 @@
   padding: 2px 0;
 }
 
+/* Compact Height Small Laptops (e.g. 1280x720, 1366x768) */
+@media (min-width: 1100px) and (max-height: 820px) {
+  .ov-bento {
+    grid-template-rows: minmax(192px, 1.25fr) minmax(154px, 1fr) minmax(152px, 1fr);
+    gap: var(--space-2);
+  }
+
+  .ov-hero {
+    min-height: 192px;
+  }
+
+  .ov-chassis,
+  .ov-traj,
+  .ov-live {
+    min-height: 154px;
+  }
+
+  .ov-vel,
+  .ov-stats {
+    min-height: 152px;
+  }
+
+  .hero-body,
+  .hero-trace-wrap {
+    min-height: 114px;
+  }
+}
+
 /* Breakpoint 3: Narrow Desktop (1100px - 1279px) */
 @media (max-width: 1279.98px) {
   .ov-bento {
@@ -356,8 +384,65 @@
   }
 }
 
-/* Breakpoint 4: Compact (< 1100px) */
+.ov-bento > .card > .pb {
+  container: ov-card / inline-size;
+}
+
+@container ov-card (inline-size < 460px) {
+  .hero-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container ov-card (inline-size < 340px) {
+  .ov-chassis-wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ov-chassis-wrap > .ov-chassis-kpis,
+  .ov-chassis-wrap > div:last-child {
+    width: 100%;
+  }
+}
+
+/* Breakpoint 4: Tablets (640px - 1099px, DOM-ordered 2-column bento) */
 @media (max-width: 1099.98px) {
+  .ov-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .ov-hero,
+  .ov-live,
+  .ov-vel {
+    grid-column: span 2;
+    min-height: 0;
+  }
+
+  .ov-chassis,
+  .ov-traj {
+    grid-column: span 1;
+    min-height: 0;
+  }
+
+  .hero-body {
+    grid-template-columns: minmax(140px, auto) minmax(0, 1fr);
+  }
+
+  .hero-trace-wrap {
+    height: 200px;
+    min-height: 200px;
+    max-height: 240px;
+  }
+
+  .ov-bento .chart-frame {
+    min-height: 200px;
+  }
+}
+
+/* Breakpoint 5: Mobile Phones (< 640px, clean single-column stack) */
+@media (max-width: 639.98px) {
   .ov-bento {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -375,13 +460,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero-trace-wrap {
-    height: 220px;
-    min-height: 220px;
-    max-height: 260px;
+  .hero-display-val,
+  .type-display,
+  .hero-value {
+    font-size: clamp(36px, 11vw, 52px);
   }
 
-  .ov-bento .chart-frame {
-    min-height: 220px;
+  .ov-chassis-wrap {
+    flex-direction: column;
+    align-items: center;
+    text-align: left;
+  }
+
+  .ov-chassis-wrap > .ov-chassis-kpis,
+  .ov-chassis-wrap > div:last-child {
+    width: 100%;
+  }
+
+  .ov-bento .chart-frame,
+  .hero-trace-wrap {
+    height: 196px;
+    min-height: 196px;
   }
 }

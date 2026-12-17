@@ -21,6 +21,7 @@ function attachScopeHover(canvasId, redrawFn) {
 
 function initEventBindings() {
   initTheme();
+  if (typeof setupPrintThemeSync === "function") setupPrintThemeSync();
   initRailKeyboardNav();
   initSegmentedControls();
   initReconPointerInteractions();
@@ -237,8 +238,8 @@ function initEventBindings() {
     };
   }
 
-  if ($("btnPrintReport")) $("btnPrintReport").onclick = () => window.print();
-  if ($("btnPrintProfileReport")) $("btnPrintProfileReport").onclick = () => window.print();
+  if ($("btnPrintReport")) $("btnPrintReport").onclick = () => (typeof triggerPrintReport === "function" ? triggerPrintReport() : window.print());
+  if ($("btnPrintProfileReport")) $("btnPrintProfileReport").onclick = () => (typeof triggerPrintReport === "function" ? triggerPrintReport() : window.print());
   if ($("btnVerify")) $("btnVerify").onclick = reverify;
   if ($("btnTamper")) $("btnTamper").onclick = tamper;
   if ($("btnReport")) $("btnReport").onclick = exportReport;

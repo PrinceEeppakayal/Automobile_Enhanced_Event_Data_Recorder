@@ -82,6 +82,8 @@
   gap: var(--space-3);
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .forensic-layout .stepper {
@@ -223,6 +225,10 @@
 
 .seq-card {
   flex: none;
+}
+
+.app[data-source="csv"] .seq-card {
+  display: none;
 }
 
 .seq-card .pb {
@@ -404,6 +410,43 @@
   gap: var(--space-2);
 }
 
+@container rpt-table (inline-size < 520px) {
+  .rpt-table,
+  .rpt-table thead,
+  .rpt-table tbody,
+  .rpt-table tr,
+  .rpt-table th,
+  .rpt-table td {
+    display: block;
+  }
+
+  .rpt-table thead {
+    display: none;
+  }
+
+  .rpt-table tbody tr {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .rpt-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .rpt-table tbody td {
+    padding: var(--space-1) 0;
+    border-bottom: none;
+    white-space: normal;
+  }
+
+  .rpt-table tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-family: var(--font-ui);
+    font-weight: 600;
+    color: var(--color-text-3);
+  }
+}
+
 .rpt-section:not(.rpt-section-full) .rpt-duty-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -450,6 +493,7 @@
 
 /* Compact Harsh Events Data Table */
 .rpt-table-wrap {
+  container: rpt-table / inline-size;
   width: 100%;
   max-height: 280px;
   overflow: auto;
@@ -564,19 +608,6 @@
 
   .rpt-duty-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media print {
-  .rpt-table-wrap {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .rpt-section,
-  .rpt-callout,
-  .rpt-doc-head {
-    break-inside: avoid;
   }
 }
 
@@ -718,4 +749,183 @@
 .risk-text-severe {
   color: var(--color-severity-severe);
   font-weight: 600;
+}
+
+@media (max-width: 639.98px) {
+  .report-stack,
+  .dp-stack,
+  .dp-risk-grid,
+  .grid-7-5,
+  .data-toolbar,
+  .report-paper > .pb,
+  #panel-data .pane-full > .pb {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dp-kpis .mcell,
+  .dp-kpis .kpi-tile,
+  .report-kpis .mcell,
+  .report-kpis .kpi-tile {
+    min-width: 0;
+    padding: var(--space-3);
+  }
+
+  .dp-kpis .mcell .mv,
+  .dp-kpis .kpi-value,
+  .report-kpis .mcell .mv,
+  .report-kpis .kpi-value {
+    font-size: clamp(16px, 4.5vw, 22px);
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .report-kpis,
+  .rpt-duty-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp-chart-card {
+    height: auto;
+    min-height: 220px;
+  }
+
+  .dp-chart-card .chart-frame,
+  .seq-card .chart-frame {
+    height: 184px;
+    min-height: 184px;
+  }
+
+  .risk-ring-info {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  .rpt-kv,
+  .rpt-doc-head,
+  .evrow-top {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .rpt-kv .v,
+  .rpt-kv-v {
+    text-align: left;
+    word-break: break-word;
+  }
+}
+
+@media print {
+  .report-stack,
+  .dp-stack,
+  .dp-risk-grid {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .dp-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: var(--space-2) !important;
+    margin-bottom: var(--space-3) !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .report-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: var(--space-2) !important;
+    margin-bottom: var(--space-3) !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .report-kpis .mcell .mv,
+  .report-kpis .kpi-value {
+    font-size: var(--type-metric-size) !important;
+  }
+
+  .dp-chart-card {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .dp-chart-card .chart-frame {
+    height: 190px !important;
+    min-height: 190px !important;
+  }
+
+  .seq-card .chart-frame {
+    height: 175px !important;
+    min-height: 175px !important;
+  }
+
+  .app[data-source="csv"] .seq-card {
+    display: none !important;
+  }
+
+  .report-paper > .pb,
+  #reportBody,
+  #driverProfileReportCard {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  #harshEventsList,
+  .evlog {
+    display: block !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .evrow {
+    display: flex !important;
+    padding: var(--space-2) var(--space-3) !important;
+    margin-bottom: var(--space-2) !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .evrow:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .rpt-table-wrap {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .rpt-table thead th {
+    position: static !important;
+  }
+
+  .rpt-grid {
+    display: block !important;
+  }
+
+  .rpt-section {
+    margin-bottom: var(--space-3) !important;
+  }
+
+  .rpt-section:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .rpt-table tr,
+  .rpt-section,
+  .rpt-callout,
+  .rpt-doc-head,
+  .dp-chart-card,
+  .seq-card,
+  .mcell,
+  .kpi-tile,
+  .dp-risk-grid > .card:first-child {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }

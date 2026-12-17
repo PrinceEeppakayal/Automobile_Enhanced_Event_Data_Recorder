@@ -378,3 +378,35 @@
     max-width: calc(100% - 28px);
   }
 }
+
+@media (max-width: 639.98px) {
+  .recon-card {
+    min-height: 340px;
+  }
+
+  #reconPaneBody {
+    min-height: 260px;
+  }
+
+  .recon-legend-pill {
+    left: var(--space-2);
+    right: var(--space-2);
+    top: var(--space-2);
+    max-width: none;
+    border-radius: var(--radius-card);
+  }
+
+  .recon-cal-drawer {
+    left: var(--space-2);
+    right: var(--space-2);
+    top: var(--space-2);
+    width: auto;
+    max-height: calc(100% - var(--space-4));
+  }
+
+  .recon-anchor-pill {
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-2);
+  }
+}

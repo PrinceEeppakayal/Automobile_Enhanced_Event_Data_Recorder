@@ -17,6 +17,8 @@ function initTheme() {
 function applyTheme(theme, redraw = true) {
   const next = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
+  const metaCs = document.querySelector('meta[name="color-scheme"]');
+  if (metaCs) metaCs.setAttribute("content", next);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch (_) {}
@@ -38,6 +40,57 @@ function applyTheme(theme, redraw = true) {
       refreshView(RS.eventWin ? RS.eventWin[RS.replayIdx != null ? RS.replayIdx : 0] : makeBlank());
     }
   }
+}
+
+let _printPrevTheme = null;
+
+function setPrintTheme(active) {
+  const root = document.documentElement;
+  if (active) {
+    if (_printPrevTheme === null) {
+      _printPrevTheme = root.getAttribute("data-theme") || "dark";
+    }
+    if (_printPrevTheme !== "light") {
+      root.setAttribute("data-theme", "light");
+    }
+  } else if (_printPrevTheme !== null) {
+    const restore = _printPrevTheme;
+    _printPrevTheme = null;
+    if (root.getAttribute("data-theme") !== restore) {
+      root.setAttribute("data-theme", restore);
+    }
+  } else {
+    return;
+  }
+
+  if (typeof readTheme === "function") readTheme();
+  if (RS.eventWin && RS.eventWin.length > 1 && typeof drawScrubSparkline === "function") {
+    drawScrubSparkline();
+  }
+  if (RS.curView === "driver_profile" && typeof renderDriverProfile === "function") {
+    renderDriverProfile();
+  } else if (typeof refreshView === "function") {
+    refreshView(RS.eventWin ? RS.eventWin[RS.replayIdx != null ? RS.replayIdx : 0] : makeBlank());
+  }
+}
+
+function setupPrintThemeSync() {
+  window.addEventListener("beforeprint", () => setPrintTheme(true));
+  window.addEventListener("afterprint", () => setPrintTheme(false));
+  if (typeof window.matchMedia === "function") {
+    const mq = window.matchMedia("print");
+    const onChange = (e) => setPrintTheme(Boolean(e.matches));
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+    else if (typeof mq.addListener === "function") mq.addListener(onChange);
+  }
+}
+
+function triggerPrintReport() {
+  setPrintTheme(true);
+  requestAnimationFrame(() => {
+    window.print();
+    setTimeout(() => setPrintTheme(false), 300);
+  });
 }
 
 function toggleTheme() {
@@ -64,6 +117,8 @@ function showInlineError(msg) {
 }
 
 function updateHeaderFilePill(filename, fileType) {
+  const app = document.querySelector(".app");
+  if (app) app.setAttribute("data-source", fileType || "none");
   const tag = $("fileTypePill"), lbl = $("fileNamePill"), pill = $("headerFilePill");
   if (tag) {
     tag.className = "file-type-tag" + (fileType === "json" ? " json" : fileType === "csv" ? " csv" : "");
@@ -249,7 +304,12 @@ function selectTab(v, focusTab = false) {
     x.classList.toggle("on", on);
     x.setAttribute("aria-selected", on ? "true" : "false");
     x.setAttribute("tabindex", on ? "0" : "-1");
-    if (on && focusTab) x.focus();
+    if (on) {
+      if (focusTab) x.focus();
+      if (window.innerWidth < 1100 && typeof x.scrollIntoView === "function") {
+        x.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
   });
 
   document.querySelectorAll('#views .view[data-v]').forEach(p => {

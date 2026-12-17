@@ -1385,17 +1385,18 @@ function buildDriverProfileReport(p) {
       const evBadgeCls = (e.type === "brake" || e.type === "crash") ? "badge-severe" : "badge-moderate";
       return `
         <tr>
-          <td class="mono">${_escHtml(e.tFormatted)}</td>
-          <td><span class="badge ${evBadgeCls}">${_escHtml(e.title)}</span></td>
-          <td class="mono">${e.speed.toFixed(1)} km/h</td>
-          <td>${_escHtml(e.detail)}</td>
+          <td class="mono" data-label="Time">${_escHtml(e.tFormatted)}</td>
+          <td data-label="Event"><span class="badge ${evBadgeCls}">${_escHtml(e.title)}</span></td>
+          <td class="mono" data-label="Speed">${e.speed.toFixed(1)} km/h</td>
+          <td data-label="Telemetry detail">${_escHtml(e.detail)}</td>
         </tr>
       `;
     }).join("");
     maneuversHtml = `
       <p>A total of ${N(p.harshEvents.length + " harsh dynamic events")} were isolated and audited in the time series:</p>
-      <div class="rpt-table-wrap">
+      <div class="rpt-table-wrap" tabindex="0" role="region" aria-label="Isolated harsh dynamic events">
         <table class="rpt-table">
+          <caption class="sr-only">Isolated harsh dynamic events</caption>
           <thead>
             <tr>
               <th scope="col">Time</th>
@@ -2190,6 +2191,7 @@ function reset(keep) {
   if (typeof clearCv === "function") {
     ["heroPulseCv", "ovTrajCv", "velScope", "pulseCv", "pulseVel", "hicCv", "dvCv", "fftCv", "trajCv", "timelineCv", "reconCv", "seqCv", "driverProfileChart", "scrubTrackCv"].forEach(clearCv);
   }
+  if ($("seqMeta")) $("seqMeta").textContent = "—";
   if ($("reportKpiStrip")) { $("reportKpiStrip").innerHTML = ""; $("reportKpiStrip").style.display = "none"; }
   if ($("reportBody")) $("reportBody").innerHTML = '<div class="empty">Open a .json crash dump or .csv trip log to reconstruct the forensic narrative.</div>';
   RS.reportText = null;

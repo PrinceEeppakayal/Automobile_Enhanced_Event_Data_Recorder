@@ -118,7 +118,12 @@ button.mini:disabled {
   border-color: var(--color-on-contrast-1);
 }
 
-@media (max-width: 1099.98px) {
+:where(.btn, button.mini, button.tbtn, .tab, .segmented-opt, .layer-chip, .anchor-btn) {
+  min-block-size: 24px;
+  min-inline-size: 24px;
+}
+
+@media (pointer: coarse), (max-width: 1099.98px) {
   .btn,
   button.mini,
   button.tbtn,
@@ -128,6 +133,8 @@ button.mini:disabled {
   .anchor-btn {
     min-height: var(--size-target-touch);
     min-width: var(--size-target-touch);
+    min-block-size: var(--size-target-touch);
+    min-inline-size: var(--size-target-touch);
   }
 
   .scrub-track-wrap input[type="range"] {
@@ -640,8 +647,64 @@ button.mini:disabled {
 
 @media (max-width: 1099.98px) {
   .stepper {
+    max-width: 100%;
     overflow-x: auto;
     grid-template-columns: repeat(7, minmax(84px, 1fr));
+  }
+}
+
+@media (max-width: 639.98px) {
+  .card .ph,
+  .pane .ph,
+  .card-head {
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .card .ph > div,
+  .pane .ph > div {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .card .pb,
+  .pane .pb,
+  .card-body {
+    padding: var(--space-4);
+  }
+
+  .segmented {
+    max-width: 100%;
+    flex-wrap: wrap;
+    border-radius: var(--radius-tile);
+  }
+
+  .segmented-opt {
+    padding: 0 var(--space-2);
+  }
+
+  .mgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seal-banner {
+    flex-wrap: wrap;
+  }
+
+  .seal-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .kv {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .stepper {
+    padding: var(--space-3);
+    grid-template-columns: repeat(7, minmax(66px, 1fr));
+    -webkit-overflow-scrolling: touch;
   }
 }
 
